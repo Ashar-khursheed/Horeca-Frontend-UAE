@@ -11,7 +11,7 @@ const API_BASE = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://api.horecastore.om/api"
 ).replace(/\/?$/, "/");
 
-// UAE storefront — never read headers()/cookies() on this prerendered route.
+// Oman storefront — never read headers()/cookies() on this prerendered route.
 const COUNTRY_CODE = process.env.NEXT_PUBLIC_FORCE_COUNTRY ?? "OM";
 
 interface PageProps {

@@ -1,7 +1,7 @@
 # 🍽️ HorecaStore — Next.js 16 (App Router)
 
 > **B2B Hospitality Supply E-Commerce Platform**  
-> Serving **UAE 🇦🇪** and **USA 🇺🇸** from a single unified Next.js codebase.
+> Serving **Oman 🇴🇲** and **USA 🇺🇸** from a single unified Next.js codebase.
 
 ---
 
@@ -10,7 +10,7 @@
 - [Overview](#overview)
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
-- [Multi-Region Architecture (UAE + USA)](#multi-region-architecture-uae--usa)
+- [Multi-Region Architecture (Oman + USA)](#multi-region-architecture-oman--usa)
 - [Rendering Strategy — SSR / SSG / CSR](#rendering-strategy--ssr--ssg--csr)
 - [URL Structure](#url-structure)
 - [Environment Variables](#environment-variables)
@@ -28,7 +28,7 @@ HorecaStore is a **B2B e-commerce platform** for the hospitality industry (hotel
 | Region | Domain | Currency | VAT |
 |--------|--------|----------|-----|
 | 🇺🇸 USA | `thehorecastore.com` | USD $ | 0% |
-| 🇦🇪 UAE | `horecastore.ae` | AED د.إ | 5% |
+| 🇴🇲 Oman | `horecastoreoman.com` | OMR | 5% |
 
 Both regions share the **same Next.js codebase**, with region-specific logic handled via environment variables, middleware, and locale config.
 
@@ -46,7 +46,7 @@ Both regions share the **same Next.js codebase**, with region-specific logic han
 | Forms | React Hook Form + Zod |
 | HTTP Client | Axios |
 | Auth | JWT + NextAuth.js (or custom middleware) |
-| Payments | Square, Stripe, Stax, CCAvenue, Paymob, Tamara |
+| Payments | Square, Stripe, Stax |
 | Email | AWS SES |
 | Infra | AWS (CloudFront, S3, Amplify, EC2) |
 | Analytics | Google Tag Manager (region-specific IDs) |
@@ -66,7 +66,7 @@ horeca-store/
 │   │   └── products/
 │   ├── fonts/
 │   │   ├── inter/
-│   │   └── arabic/               ← UAE Arabic support
+│   │   └── arabic/               ← Oman Arabic support
 │   └── favicon.ico
 │
 ├── src/
@@ -338,7 +338,7 @@ horeca-store/
 │
 ├── .env.local                             # Local env (not committed)
 ├── .env.example                           # Example env template
-├── .env.uae                               # UAE-specific overrides
+├── .env.oman                              # Oman-specific overrides
 ├── .env.usa                               # USA-specific overrides
 ├── next.config.js
 ├── tailwind.config.ts
@@ -349,7 +349,7 @@ horeca-store/
 
 ---
 
-## Multi-Region Architecture (UAE + USA)
+## Multi-Region Architecture (Oman + USA)
 
 Both storefronts are built from **one codebase**. Region is determined at runtime via:
 
@@ -367,16 +367,16 @@ NEXT_PUBLIC_GTM_ID=GTM-XXXXXXX
 NEXT_PUBLIC_PHONE=+1 800-467-322
 NEXT_PUBLIC_PHONE_TEL=tel:+18664467322
 
-# .env.uae
-NEXT_PUBLIC_REGION=uae
-NEXT_PUBLIC_API_BASE_URL=https://pim.horecastore.ae/api
-NEXT_PUBLIC_SITE_URL=https://www.horecastore.ae
-NEXT_PUBLIC_CURRENCY=AED
-NEXT_PUBLIC_CURRENCY_SYMBOL=د.إ
+# .env.oman
+NEXT_PUBLIC_REGION=OMAN
+NEXT_PUBLIC_API_BASE_URL=https://test-us.thehorecastore.co/api/
+NEXT_PUBLIC_SITE_URL=https://horecastoreoman.com
+NEXT_PUBLIC_CURRENCY=OMR
+NEXT_PUBLIC_CURRENCY_SYMBOL=OMR
 NEXT_PUBLIC_VAT_RATE=5
 NEXT_PUBLIC_GTM_ID=GTM-YYYYYYY
-NEXT_PUBLIC_PHONE=+971 4 XXX XXXX
-NEXT_PUBLIC_PHONE_TEL=tel:+97160000000
+NEXT_PUBLIC_PHONE=+968 9979 4123
+NEXT_PUBLIC_PHONE_TEL=tel:+96899794123
 ```
 
 ### 2. Region Config Helper
@@ -384,29 +384,29 @@ NEXT_PUBLIC_PHONE_TEL=tel:+97160000000
 ```ts
 // src/config/site.config.ts
 export const siteConfig = {
-  region: process.env.NEXT_PUBLIC_REGION as 'usa' | 'uae',
+  region: process.env.NEXT_PUBLIC_REGION as 'usa' | 'oman',
   currency: process.env.NEXT_PUBLIC_CURRENCY!,
   currencySymbol: process.env.NEXT_PUBLIC_CURRENCY_SYMBOL!,
   vatRate: Number(process.env.NEXT_PUBLIC_VAT_RATE),
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL!,
   phone: process.env.NEXT_PUBLIC_PHONE!,
-  isUAE: process.env.NEXT_PUBLIC_REGION === 'uae',
+  isOman: process.env.NEXT_PUBLIC_REGION === 'oman',
   isUSA: process.env.NEXT_PUBLIC_REGION === 'usa',
 };
 ```
 
 ### 3. Region-Specific UI Differences
 
-| Feature | USA 🇺🇸 | UAE 🇦🇪 |
+| Feature | USA 🇺🇸 | Oman 🇴🇲 |
 |---------|---------|---------|
-| Currency | USD ($) | AED (د.إ) |
+| Currency | USD ($) | OMR |
 | VAT | None (0%) | 5% on checkout |
 | Language | English | English + Arabic RTL |
-| Payment Gateways | Square, Stripe, Stax | CCAvenue, Paymob, Tamara |
-| Shipping Tiers | Houston $99 / Texas $199 / Rest $299 | UAE flat rate |
-| Phone | +1 800-467-322 | +971 4 XXX XXXX |
-| GTM ID | US GTM ID | UAE GTM ID |
-| Chat Widget | Freshchat US | Freshchat UAE |
+| Payment Gateways | Square, Stripe, Stax | Stripe |
+| Shipping Tiers | Houston $99 / Texas $199 / Rest $299 | Oman flat rate |
+| Phone | +1 800-467-322 | +968 9979 4123 |
+| GTM ID | US GTM ID | Oman GTM ID |
+| Chat Widget | Freshchat US | Freshchat Oman |
 
 ### 4. Middleware — Region + Auth Guard
 
@@ -562,7 +562,7 @@ export const dynamic = 'force-dynamic';
 /faq                             → FAQ
 /sell-on-horeca                  → Sell on HorecaStore
 /price-match                     → Price match page
-/locations/[state]/[slug]        → Location pages (Houston, UAE etc.)
+/locations/[state]/[slug]        → Location pages (Houston, Oman etc.)
 /sale                            → Sale page
 ```
 
@@ -594,7 +594,7 @@ export const dynamic = 'force-dynamic';
 
 ```env
 # ── App ──────────────────────────────────────────
-NEXT_PUBLIC_REGION=usa                            # 'usa' | 'uae'
+NEXT_PUBLIC_REGION=usa                            # 'usa' | 'oman'
 NEXT_PUBLIC_SITE_URL=https://www.thehorecastore.com
 NEXT_PUBLIC_API_BASE_URL=https://pim.thehorecastore.co/api
 
@@ -616,7 +616,7 @@ STRIPE_SECRET_KEY=
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
 STAX_API_KEY=
 
-# ── Payments (UAE) ───────────────────────────────
+# ── Payments (Oman) ───────────────────────────────
 CCAVENUE_MERCHANT_ID=
 CCAVENUE_ACCESS_CODE=
 CCAVENUE_WORKING_KEY=
@@ -669,8 +669,8 @@ cp .env.example .env.local
 # USA version
 npm run dev
 
-# UAE version (separate env)
-cp .env.uae .env.local && npm run dev
+# Oman version (separate env)
+cp .env.oman .env.local && npm run dev
 ```
 
 ### Build & Production
@@ -707,9 +707,7 @@ npm run type-check
 | Square | 🇺🇸 USA |
 | Stripe | 🇺🇸 USA |
 | Stax | 🇺🇸 USA |
-| CCAvenue | 🇦🇪 UAE |
-| Paymob | 🇦🇪 UAE |
-| Tamara (BNPL) | 🇦🇪 UAE |
+| Stripe | 🇴🇲 Oman |
 
 ### 🚚 Shipping Logic (USA)
 ```
@@ -720,7 +718,7 @@ Outside Texas       → $299
 
 ### 🧾 Tax Logic
 ```
-UAE  → 5% VAT applied at checkout
+Oman  → 5% VAT applied at checkout
 USA  → No tax (0%)
 ```
 
@@ -785,11 +783,11 @@ Mixed (fetch data server-side + interactive UI)
 - Storage: **AWS S3**
 - Build env: `.env.usa`
 
-### UAE (`horecastore.ae`)
+### Oman (`horecastoreoman.com`)
 - Hosting: **AWS Amplify** (subdirectory deploy)
 - CDN: **AWS CloudFront**
 - Storage: **AWS S3**
-- Build env: `.env.uae`
+- Build env: `.env.oman`
 
 ### Build Commands
 
@@ -797,8 +795,8 @@ Mixed (fetch data server-side + interactive UI)
 # USA Build
 NEXT_PUBLIC_REGION=usa npm run build
 
-# UAE Build
-NEXT_PUBLIC_REGION=uae npm run build
+# Oman Build
+NEXT_PUBLIC_REGION=oman npm run build
 ```
 
 ---

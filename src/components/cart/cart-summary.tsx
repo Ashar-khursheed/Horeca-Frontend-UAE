@@ -23,12 +23,12 @@ import { CurrencySymbol } from "../currency-symbol";
 import {
   getMarketMinOrder,
   getMinOrderRemaining,
-  getUaeOrderShipping,
-  isUaeShippingMarket,
+  getOmanOrderShipping,
+  isOmanShippingMarket,
   meetsMinOrder,
 } from "@/utils/shipping";
 import { getLocationData } from "@/utils/locationStorage";
-import { UAE_VAT_RATE } from "dirham";
+import { UAE_VAT_RATE as OMAN_VAT_RATE } from "dirham";
 
 const CART_SUMMARY_KEY = "hc_cart_summary";
 
@@ -41,7 +41,7 @@ export default function CartSummary({ cartItems }: { cartItems: CartItem[] }) {
   const country = useAppSelector((s) => s.country);
   // Sourced from the `frontend/countries/...` API response in Redux (state.country.data.name) —
   // VAT and the (lower) processing-fee rate only apply within Oman.
-  const isUAEUser = (country?.data?.name ?? "").toLowerCase().includes("oman");
+  const isOmanUser = (country?.data?.name ?? "").toLowerCase().includes("oman");
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -62,7 +62,7 @@ export default function CartSummary({ cartItems }: { cartItems: CartItem[] }) {
     );
     return s + (c.price + accessoriesTotal) * c.qty;
   }, 0);
-  const isUaeShipping = isUaeShippingMarket({
+  const isOmanShipping = isOmanShippingMarket({
     countryName: country?.data?.name,
     currencySymbol,
   });
@@ -70,18 +70,18 @@ export default function CartSummary({ cartItems }: { cartItems: CartItem[] }) {
     (s, c) => s + c.shippingCost * c.qty,
     0,
   );
-  const shippingTotal = isUaeShipping
-    ? getUaeOrderShipping(subtotal)
+  const shippingTotal = isOmanShipping
+    ? getOmanOrderShipping(subtotal)
     : itemShippingTotal;
   const minOrder = getMarketMinOrder(market);
   const belowMinOrder = !meetsMinOrder(subtotal, minOrder);
   const minOrderRemaining = getMinOrderRemaining(subtotal, minOrder);
   const promoDiscount = promoApplied ? subtotal * 0.1 : 0;
   const taxable = subtotal - promoDiscount;
-  // Processing fee: 2.95% for UAE addresses, 3.95% for everywhere else
-  const PAYMENT_PROCESSING_FEE_RATE = isUAEUser ? 2.95 : 3.95;
+  // Processing fee: 2.95% for Oman addresses, 3.95% for everywhere else
+  const PAYMENT_PROCESSING_FEE_RATE = isOmanUser ? 2.95 : 3.95;
   const paymentProcessingFee = (taxable * PAYMENT_PROCESSING_FEE_RATE) / 100;
-  const ratePercent = isUAEUser ? UAE_VAT_RATE * 100 : 0; // VAT applies only within Oman
+  const ratePercent = isOmanUser ? OMAN_VAT_RATE * 100 : 0; // VAT applies only within Oman
   const taxRate = ratePercent / 100;
   // VAT calculated on subtotal (after discount) + processing fee + shipping
   const amountBeforeVAT = taxable + paymentProcessingFee + shippingTotal;
@@ -183,7 +183,7 @@ export default function CartSummary({ cartItems }: { cartItems: CartItem[] }) {
                     </>
                   }
                 />
-                {isUaeShipping && (
+                {isOmanShipping && (
                   <>
                     <SummaryRow
                       label="Shipping & Handling"

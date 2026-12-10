@@ -49,7 +49,7 @@ export function resolveCurrencyCode(
       currency?: { title?: string; name?: string; symbol?: string } | string;
     };
   }>,
-  isUAEUser: boolean,
+  isOmanUser: boolean,
 ): string {
   const currency = rawProducts?.[0]?.product?.currency;
   const raw =
@@ -59,7 +59,7 @@ export function resolveCurrencyCode(
   const value = String(raw).trim().toUpperCase();
   if (value.includes("OMR") || value === "د.إ") return "OMR";
   if (value.includes("USD") || value === "$") return "USD";
-  return isUAEUser ? "OMR" : "USD";
+  return isOmanUser ? "OMR" : "USD";
 }
 
 export function toIsoCountry(nameOrCode: string | null | undefined): string {

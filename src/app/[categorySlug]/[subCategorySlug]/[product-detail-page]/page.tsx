@@ -172,7 +172,7 @@ export default async function ProductDetailSlugPage({ params }: PageProps) {
 
   // The API converts prices to the visitor's country but the schema keeps the
   // store currency, so a visitor (or crawler) outside the store country got a
-  // converted amount labelled AED/USD. Always build structured data from the
+  // converted amount labelled OMR/USD. Always build structured data from the
   // store-country response. Guest fetch, cached like the main product fetch.
   const schemaSource =
     countryCode === STORE_COUNTRY_CODE

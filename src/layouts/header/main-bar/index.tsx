@@ -43,7 +43,7 @@ import {
 import { AppDispatch, RootState } from "@/store/store";
 import { useCartId } from "@/utils/cartId";
 import { useLocationData } from "@/utils/locationStorage";
-import { isUaeAddressCountry } from "@/utils/uae-address";
+import { isOmanAddressCountry } from "@/utils/oman-address";
 import { usePathname, useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import SearchBar from "./SearchBar";
@@ -352,11 +352,11 @@ export default function NavigationStatic({
                               {[
                                 resolvedDefault.address?.replace(/,\s*$/, ""),
                                 resolvedDefault.city,
-                                isUaeAddressCountry(resolvedDefault.country)
+                                isOmanAddressCountry(resolvedDefault.country)
                                   ? null
                                   : resolvedDefault.state,
                               ].filter(Boolean).join(", ")}
-                              {!isUaeAddressCountry(resolvedDefault.country) &&
+                              {!isOmanAddressCountry(resolvedDefault.country) &&
                               resolvedDefault.zip_code
                                 ? ` ${resolvedDefault.zip_code}`
                                 : ""}

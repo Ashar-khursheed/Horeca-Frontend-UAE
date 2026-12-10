@@ -1,7 +1,7 @@
 "use client";
 
 import type { Stripe } from "@stripe/stripe-js";
-import { Banknote, CreditCard, Lock, Wallet } from "lucide-react";
+import { Lock, Wallet } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   StripeCardForm,
@@ -25,39 +25,23 @@ export interface CheckoutPaymentHandle {
 
 export interface CheckoutPaymentProps {
   onHandleReady?: (handle: CheckoutPaymentHandle) => void;
-  /** UAE: CCAvenue, Stripe, COD. Outside UAE: Stripe only. */
-  isUae?: boolean;
-  /** Order total — COD is blocked at OMR 300 and above. */
+  /** Kept so existing checkout screens can still pass it. Payment is Stripe only. */
+  isOman?: boolean;
   orderTotal?: number;
 }
 
-const COD_MAX_AED = 300;
-
 export default function CheckoutPayment({
   onHandleReady,
-  isUae = process.env.NEXT_PUBLIC_REGION === "OMAN",
-  orderTotal = 0,
 }: CheckoutPaymentProps) {
-  const [selected, setSelected] = useState<PaymentMethod>(
-    isUae ? "ccavenue" : "stripe",
-  );
+  const [selected, setSelected] = useState<PaymentMethod>("stripe");
   const stripeCardRef = useRef<StripeCardHandle>(null);
-  const codBlocked = isUae && orderTotal >= COD_MAX_AED;
 
   useEffect(() => {
-    if (!isUae && selected !== "stripe") {
-      setSelected("stripe");
-    }
-  }, [isUae, selected]);
-
-  useEffect(() => {
-    if (codBlocked && selected === "cod") {
-      setSelected("ccavenue");
-    }
-  }, [codBlocked, selected]);
+    if (selected !== "stripe") setSelected("stripe");
+  }, [selected]);
 
   const handleRef = useRef<CheckoutPaymentHandle>({
-    selectedMethod: isUae ? "ccavenue" : "stripe",
+    selectedMethod: "stripe",
     async createStripePaymentMethod() {
       throw new Error("Stripe is not selected.");
     },
@@ -90,31 +74,6 @@ export default function CheckoutPayment({
       </div>
 
       <div className="px-6">
-        {isUae && (
-          <>
-            <PaymentOption
-              id="pm-ccavenue"
-              title="Credit / Debit Card"
-              subtitle="Pay securely with CCAvenue — Visa, Mastercard, Amex & more"
-              icon={<CreditCard size={20} />}
-              selected={selected === "ccavenue"}
-              onSelect={() => setSelected("ccavenue")}
-              badge={
-                <div className="hidden md:flex shrink-0 items-center gap-1.5 self-center">
-                  <CardBadge label="VISA" bg="bg-[#1a1f71]" color="text-white" />
-                  <CardBadge label="MC" bg="bg-[#eb001b]" color="text-white" />
-                  <CardBadge label="AMEX" bg="bg-[#007bc1]" color="text-white" />
-                </div>
-              }
-            >
-              <p className="mt-2 text-xs text-gray-500">
-                You will be redirected to CCAvenue to complete your payment
-                securely. Your order is created only after payment succeeds.
-              </p>
-            </PaymentOption>
-          </>
-        )}
-
         <PaymentOption
           id="pm-stripe"
           title="Pay Online"
@@ -122,40 +81,10 @@ export default function CheckoutPayment({
           icon={<Wallet size={20} />}
           selected={selected === "stripe"}
           onSelect={() => setSelected("stripe")}
-          isLast={!isUae}
+          isLast
         >
           <StripeCardForm ref={stripeCardRef} />
         </PaymentOption>
-
-        {isUae && (
-          <PaymentOption
-            id="pm-cod"
-            title="Cash On Delivery"
-            subtitle={
-              codBlocked
-                ? "Not available for orders of OMR 300 or more"
-                : "Pay in cash when your order is delivered"
-            }
-            icon={<Banknote size={20} />}
-            selected={selected === "cod"}
-            disabled={codBlocked}
-            onSelect={() => {
-              if (!codBlocked) setSelected("cod");
-            }}
-            isLast
-          >
-            <p className="mt-2 text-xs text-gray-500">
-              No card is charged now. Please keep the exact amount ready for the
-              delivery agent.
-            </p>
-          </PaymentOption>
-        )}
-        {codBlocked && (
-          <p className="pb-4 text-xs text-red-500">
-            Cash on Delivery is not available because your order is OMR 300 or
-            more. Please pay by card.
-          </p>
-        )}
       </div>
 
       <div className="flex items-center gap-2 bg-[#F8FAFC] px-6 py-3 text-xs text-gray-500">
@@ -244,30 +173,13 @@ function PaymentOption({
   );
 }
 
-function CardBadge({
-  label,
-  bg,
-  color,
-}: {
-  label: string;
-  bg: string;
-  color: string;
-}) {
-  return (
-    <span
-      className={`${bg} ${color} rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide`}
-    >
-      {label}
-    </span>
-  );
-}
-
 export function CheckoutPaymentSkeleton({
-  isUae = process.env.NEXT_PUBLIC_REGION === "OMAN",
+  isOman: _isOman,
 }: {
-  isUae?: boolean;
+  isOman?: boolean;
 }) {
-  const rows = isUae ? 4 : 1;
+  void _isOman;
+  const rows = 1;
   return (
     <div className="mt-5 rounded-[7px] border-2 border-[#E2E8F0] overflow-hidden">
       <div className="flex items-center justify-between bg-[#E2E8F0] px-6 py-3">

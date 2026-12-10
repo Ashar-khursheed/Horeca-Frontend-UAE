@@ -29,9 +29,6 @@ export const IS_OMAN_REGION = CONFIGURED_HOST
   ? !IS_US_HOST
   : !(REGION === "US" || REGION === "USA");
 
-/** Older call sites still import this name. On this branch it means the Oman store. */
-export const IS_UAE_REGION = IS_OMAN_REGION;
-
 const DEFAULT_SITE_URL = IS_OMAN_REGION
   ? "https://horecastoreoman.com"
   : "https://www.thehorecastore.com";

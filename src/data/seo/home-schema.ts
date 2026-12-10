@@ -1,4 +1,4 @@
-import { IS_UAE_REGION, SITE_URL } from "@/utils/site-url";
+import { IS_OMAN_REGION, SITE_URL } from "@/utils/site-url";
 
 const LOGO = `${SITE_URL}/images/logo/11_Sep_2025_logo.png`;
 
@@ -10,7 +10,7 @@ const KNOWS_ABOUT = [
 ];
 
 /** horecastoreoman.com: Oman business, matching the address and phones in the site footer. */
-function uaeHomeSchema() {
+function omanHomeSchema() {
   const org = `${SITE_URL}/#organization`;
   return {
     "@context": "https://schema.org",
@@ -160,4 +160,4 @@ function usHomeSchema() {
   };
 }
 
-export const HOME_SCHEMA = IS_UAE_REGION ? uaeHomeSchema() : usHomeSchema();
+export const HOME_SCHEMA = IS_OMAN_REGION ? omanHomeSchema() : usHomeSchema();

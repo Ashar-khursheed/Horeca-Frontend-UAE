@@ -70,14 +70,14 @@ export function AddProductModal({
   onClose,
   onAdd,
   addedIds,
-  isUAE = false,
+  isOman = false,
 }: {
   isOpen: boolean;
   onClose: () => void;
   onAdd: (product: SearchProduct) => void;
   addedIds: number[];
   /** Show 5% VAT + total per product — only applies within Oman. */
-  isUAE?: boolean;
+  isOman?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [products, setProducts] = useState<SearchProduct[]>([]);
@@ -168,7 +168,7 @@ export function AddProductModal({
               {products.map((p) => {
                 const image = p.images?.en?.[0] ?? "";
                 const price = p.sale_price > 0 ? p.sale_price : p.price;
-                const vatAmount = isUAE ? price * VAT_RATE : 0;
+                const vatAmount = isOman ? price * VAT_RATE : 0;
                 const totalWithVat = price + vatAmount;
                 const supplier = p.suppliers?.[0];
                 const alreadyAdded = addedIds.includes(p.id);
@@ -202,7 +202,7 @@ export function AddProductModal({
                         <CurrencySymbol currency={p.currency?.symbol} fontsize="15px" />
                         {fmt(price)}
                       </p>
-                      {/* {isUAE && (
+                      {/* {isOman && (
                         <>
                           <p className="text-[11px] text-gray-400 mt-0.5">
                             VAT (5%): <CurrencySymbol currency={p.currency?.symbol} fontsize="11px" />

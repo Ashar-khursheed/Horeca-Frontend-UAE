@@ -16,7 +16,7 @@ import {
 } from "@/store/slices/customer-address/customerAddressSlice";
 import { AppDispatch, RootState } from "@/store/store";
 import { useLocationData, DEFAULT_ADDRESS_EVENT } from "@/utils/locationStorage";
-import { isGccAddressCountry, isGccCountryName, isUaeAddressCountry } from "@/utils/uae-address";
+import { isGccAddressCountry, isGccCountryName, isOmanAddressCountry } from "@/utils/oman-address";
 import { useFormik } from "formik";
 import { ArrowLeft, CheckCircle, Loader2, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -73,7 +73,7 @@ const AddressForm = ({
   const countryId     = country?.data?.id as number | undefined;
   const countryName   = (country?.data?.name as string) ?? "";
   const countryIcon   = (country?.data?.icon as string) ?? "";
-  const isUAE         = isUaeAddressCountry(countryName);
+  const isOman         = isOmanAddressCountry(countryName);
   const hideState     = isGccAddressCountry(countryName);
 
   const [states, setStates]               = useState<LookupItem[]>([]);
@@ -93,7 +93,7 @@ const AddressForm = ({
       zip_code:   editAddress?.zip_code   ?? "",
       is_default: editAddress?.is_default ?? true,
     },
-    validationSchema: editAddress ? getAddressEditSchema(hideState, isUAE) : getAddressSchema(hideState, isUAE),
+    validationSchema: editAddress ? getAddressEditSchema(hideState, isOman) : getAddressSchema(hideState, isOman),
     validateOnBlur:   true,
     validateOnChange: true,
     onSubmit: async (values) => {
@@ -104,7 +104,7 @@ const AddressForm = ({
         country:    countryName || values.country,
         state:      hideState ? "" : (values.state?.trim() ?? ""),
         city:       values.city.trim(),
-        zip_code:   isUAE ? "" : values.zip_code.trim(),
+        zip_code:   isOman ? "" : values.zip_code.trim(),
     is_default: values.is_default, // ✅ Add mode mein bhi user ki value use karo
       };
       try {
@@ -267,7 +267,7 @@ const AddressForm = ({
                 formik.setFieldValue("city", name);
                 formik.setFieldTouched("city", true, false);
                 if (hideState) formik.setFieldValue("state", "");
-                if (isUAE) {
+                if (isOman) {
                   formik.setFieldValue("zip_code", "");
                   if (formik.values.address.trim()) {
                     void formik.setFieldValue("city", name).then(() => formik.submitForm());
@@ -291,7 +291,7 @@ const AddressForm = ({
         </div>
       </div>
 
-      {!isUAE && (
+      {!isOman && (
       <div className="mb-6">
         <Field label="Zip Code *">
           <input

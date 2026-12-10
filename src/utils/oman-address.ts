@@ -1,6 +1,6 @@
-/** UAE customer addresses skip state + ZIP; cities load directly from country. */
+/** Oman customer addresses skip state + ZIP; cities load directly from country. */
 
-export function isUaeCountryName(countryName?: string | null): boolean {
+export function isEmiratesName(countryName?: string | null): boolean {
   const name = (countryName ?? "").toLowerCase().trim();
   return name.includes("arab emirates") || name === "uae" || name === "ae";
 }
@@ -10,15 +10,15 @@ export function isOmanCountryName(countryName?: string | null): boolean {
   return name.includes("oman") || name === "om";
 }
 
-export function isUaeAddressCountry(countryName?: string | null): boolean {
+export function isOmanAddressCountry(countryName?: string | null): boolean {
   const region = (process.env.NEXT_PUBLIC_REGION ?? "").toUpperCase();
   if (region === "OMAN" || region === "OM") return true;
-  return isOmanCountryName(countryName) || isUaeCountryName(countryName);
+  return isOmanCountryName(countryName) || isEmiratesName(countryName);
 }
 
 /** Name-only GCC check (no storefront region). Use on forms where the user picks a country. */
 export function isGccCountryName(countryName?: string | null): boolean {
-  if (isUaeCountryName(countryName)) return true;
+  if (isEmiratesName(countryName)) return true;
   const name = (countryName ?? "").toLowerCase().trim();
   if (!name) return false;
   return (
@@ -36,7 +36,7 @@ export function isGccCountryName(countryName?: string | null): boolean {
   );
 }
 
-/** GCC: UAE, Saudi Arabia, Kuwait, Qatar, Bahrain, Oman. Checkout hides state. */
+/** GCC, including Oman. Checkout hides state. */
 export function isGccAddressCountry(countryName?: string | null): boolean {
   if (process.env.NEXT_PUBLIC_REGION === "OMAN") return true;
   return isGccCountryName(countryName);

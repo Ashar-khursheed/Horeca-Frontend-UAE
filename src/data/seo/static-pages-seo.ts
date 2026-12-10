@@ -1,4 +1,4 @@
-import { IS_UAE_REGION, SITE_URL } from "@/utils/site-url";
+import { IS_OMAN_REGION, SITE_URL } from "@/utils/site-url";
 
 const SITE = SITE_URL;
 
@@ -40,17 +40,17 @@ export const STATIC_SEO = {
     canonical: `${SITE}/payment-decline`,
   },
   aboutUs: {
-    title: IS_UAE_REGION
+    title: IS_OMAN_REGION
       ? "About HorecaStore | Kitchen Equipment Supplier Oman"
       : "About HorecaStore | Trusted Commercial Kitchen Equipment Supplier",
-    description: IS_UAE_REGION
+    description: IS_OMAN_REGION
       ? "HorecaStore is a Muscat-based supplier of commercial kitchen equipment, restaurant supplies and hotel supplies for businesses across Oman."
       : "Learn about HorecaStore — your trusted U.S. supplier for commercial kitchen equipment, restaurant supplies, and hospitality solutions. Serving hotels, restaurants, and cafés nationwide.",
     robots: { index: true, follow: true },
     canonical: `${SITE}/pages/about-us`,
     og: {
       title: "About HorecaStore – Trusted Commercial Kitchen Equipment Supplier",
-      description: IS_UAE_REGION
+      description: IS_OMAN_REGION
         ? "Discover the story behind HorecaStore. We supply commercial kitchen equipment and restaurant supplies to hospitality businesses across Oman."
         : "Discover the story behind HorecaStore. We supply commercial kitchen equipment and restaurant supplies to hospitality businesses across the United States.",
     },

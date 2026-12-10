@@ -450,7 +450,7 @@ import {
 } from "@/store/slices/customer-address/customerAddressSlice";
 import { AppDispatch, RootState } from "@/store/store";
 import { useLocationData } from "@/utils/locationStorage";
-import { isGccAddressCountry, isUaeAddressCountry } from "@/utils/uae-address";
+import { isGccAddressCountry, isOmanAddressCountry } from "@/utils/oman-address";
 import { useFormik } from "formik";
 import { useEffect, useImperativeHandle, forwardRef, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -519,7 +519,7 @@ const InlineAddressForm = forwardRef<
   const countryId = country?.data?.id as number | undefined;
   const countryName = (country?.data?.name as string) ?? "";
   const countryIcon = (country?.data?.icon as string) ?? "";
-  const isUAE = isUaeAddressCountry(countryName);
+  const isOman = isOmanAddressCountry(countryName);
   const hideState = isGccAddressCountry(countryName);
 
   const [states, setStates] = useState<LookupItem[]>([]);
@@ -539,7 +539,7 @@ const InlineAddressForm = forwardRef<
       city: editAddress?.city ?? "",
       zip_code: editAddress?.zip_code ?? "",
     },
-    validationSchema: getAddressSchema(hideState, isUAE),
+    validationSchema: getAddressSchema(hideState, isOman),
     validateOnBlur: true,
     validateOnChange: true,
     onSubmit: async (values) => {
@@ -551,7 +551,7 @@ const InlineAddressForm = forwardRef<
         country: countryName || values.country,
         state: hideState ? "" : (values.state?.trim() ?? ""),
         city: values.city.trim(),
-        zip_code: isUAE ? "" : values.zip_code.trim(),
+        zip_code: isOman ? "" : values.zip_code.trim(),
         is_default: true,
       };
       if (editAddress) {
@@ -603,9 +603,9 @@ const InlineAddressForm = forwardRef<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formik.values]);
 
-  // Auto-save when the full form is valid (non-UAE). UAE saves on city select.
+  // Auto-save when the full form is valid (outside Oman). Oman saves on city select.
   useEffect(() => {
-    if (isUAE) return;
+    if (isOman) return;
     if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
     if (formik.isValid && formik.dirty && saveStatus === "idle") {
       autoSaveTimer.current = setTimeout(() => {
@@ -614,7 +614,7 @@ const InlineAddressForm = forwardRef<
     }
     return () => { if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [formik.values, formik.isValid, formik.dirty, isUAE]);
+  }, [formik.values, formik.isValid, formik.dirty, isOman]);
 
   useEffect(() => {
     if (locationData?.country) {
@@ -684,7 +684,7 @@ const InlineAddressForm = forwardRef<
   const errCls = (field: keyof typeof formik.values) =>
     err(field) ? "border-red-400 focus:ring-red-100" : "";
 
-  const saveUaeOnCity = async (cityName: string) => {
+  const saveOmanOnCity = async (cityName: string) => {
     const street = formik.values.address.trim();
     if (!street || !cityName.trim() || saveStatus === "saving") return;
     setApiError(null);
@@ -743,8 +743,8 @@ const InlineAddressForm = forwardRef<
             onChange={formik.handleChange}
             onBlur={(e) => {
               formik.handleBlur(e);
-              if (isUAE && formik.values.city) {
-                void saveUaeOnCity(formik.values.city);
+              if (isOman && formik.values.city) {
+                void saveOmanOnCity(formik.values.city);
               }
             }}
             placeholder="Business/House No., Street"
@@ -802,9 +802,9 @@ const InlineAddressForm = forwardRef<
                 formik.setFieldValue("city", name);
                 formik.setFieldTouched("city", true, false);
                 if (hideState) formik.setFieldValue("state", "");
-                if (isUAE) {
+                if (isOman) {
                   formik.setFieldValue("zip_code", "");
-                  void saveUaeOnCity(name);
+                  void saveOmanOnCity(name);
                 } else {
                   formik.setFieldValue("zip_code", "");
                 }
@@ -828,7 +828,7 @@ const InlineAddressForm = forwardRef<
         </div>
       </div>
 
-      {!isUAE && (
+      {!isOman && (
         <div>
           <FormField label="ZIP Code *">
             <input

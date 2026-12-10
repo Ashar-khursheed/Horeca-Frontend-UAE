@@ -4,8 +4,8 @@ import { getDefaultAddressCache, getLocationData } from "@/utils/locationStorage
 import {
   getMarketMinOrder,
   getShippingCharge,
-  getUaeOrderShipping,
-  isUaeShippingMarket,
+  getOmanOrderShipping,
+  isOmanShippingMarket,
   meetsMinOrder,
 } from "@/utils/shipping";
 import type { OrderStep } from "./order-processing-modal";
@@ -78,18 +78,18 @@ function getOrderMarket(rawProducts: any[]) {
   };
 }
 
-function isUaeOrder(rawProducts: any[]): boolean {
-  return isUaeShippingMarket(getOrderMarket(rawProducts));
+function isOmanOrder(rawProducts: any[]): boolean {
+  return isOmanShippingMarket(getOrderMarket(rawProducts));
 }
 
 function buildProducts(rawProducts: any[]) {
   const defaultAddr = getDefaultAddressCache();
   const location = getLocationData();
-  const uaeShipping = isUaeOrder(rawProducts);
+  const omanShipping = isOmanOrder(rawProducts);
 
-  if (uaeShipping) {
+  if (omanShipping) {
     const subtotal = getRawProductsSubtotal(rawProducts);
-    const orderShipping = getUaeOrderShipping(subtotal);
+    const orderShipping = getOmanOrderShipping(subtotal);
     return rawProducts.map((cp: any, index: number) => {
       const qty = Number(cp.quantity) || 1;
       return {

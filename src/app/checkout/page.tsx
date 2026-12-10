@@ -27,11 +27,11 @@ import {
   getMarketMinOrder,
   getMinOrderRemaining,
   getShippingChargeFromAddress,
-  getUaeOrderShipping,
-  isUaeShippingMarket,
+  getOmanOrderShipping,
+  isOmanShippingMarket,
   meetsMinOrder,
 } from "@/utils/shipping";
-import { UAE_VAT_RATE } from "dirham";
+import { UAE_VAT_RATE as OMAN_VAT_RATE } from "dirham";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight, Tag, Truck } from "lucide-react";
 import Link from "next/link";
@@ -208,7 +208,7 @@ export default function CheckoutPage() {
 
   // Sourced from the `frontend/countries/...` API response in Redux (state.country.data.name),
   // not the saved address â€" that API call is the source of truth for VAT/processing-fee eligibility.
-  const isUAEUser = (country?.data?.name ?? "").toLowerCase().includes("oman");
+  const isOmanUser = (country?.data?.name ?? "").toLowerCase().includes("oman");
 
   // Mobile step (1 = Contact + Address, 2 = Cart + Payment)
   const [mobileStep, setMobileStep] = useState(1);
@@ -356,7 +356,7 @@ export default function CheckoutPage() {
     const currencySymbol =
       products[0]?.product?.currency?.symbol ??
       (loc?.countryCode === "OM" ? "OMR" : undefined);
-    const uaeShipping = isUaeShippingMarket({
+    const omanShipping = isOmanShippingMarket({
       countryName:
         country?.data?.name ??
         defaultAddr?.related_country?.name ??
@@ -366,8 +366,8 @@ export default function CheckoutPage() {
     });
 
     let newTotalShipping = 0;
-    if (uaeShipping) {
-      newTotalShipping = getUaeOrderShipping(liveSubtotal);
+    if (omanShipping) {
+      newTotalShipping = getOmanOrderShipping(liveSubtotal);
     } else if (defaultAddr) {
       // Flat rate for the new address (per-unit, same tiers as cart page)
       const flatRatePerUnit = getShippingChargeFromAddress(defaultAddr as any);
@@ -383,7 +383,7 @@ export default function CheckoutPage() {
       return;
     }
 
-    // UAE VAT + processing-fee recompute (no US zip-based sales tax lookup)
+    // Oman VAT + processing-fee recompute (no US zip-based sales tax lookup)
     setCartSummary((prev) => {
       if (!prev) return prev;
       const updated = {
@@ -399,7 +399,7 @@ export default function CheckoutPage() {
       return updated;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [addresses, rawProducts, isUAEUser]);
+  }, [addresses, rawProducts, isOmanUser]);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const apiCartItems = rawProducts.map((cp: any) => ({
@@ -439,28 +439,28 @@ export default function CheckoutPage() {
     countryCode: checkoutLocation?.countryCode,
     currencySymbol: currencySymbolICON,
   };
-  const isUaeShipping = isUaeShippingMarket({
+  const isOmanShipping = isOmanShippingMarket({
     countryName: country?.data?.name,
     countryCode: checkoutLocation?.countryCode,
     currencySymbol: currencySymbolICON,
   });
 
-  // â"€â"€ Pricing (UAE: flat VAT + card processing fee, no US zip-based sales tax)
-  // Processing fee: 2.95% for UAE addresses, 3.95% for everywhere else
-  const PAYMENT_PROCESSING_FEE_RATE = isUAEUser ? 2.95 : 3.95;
+  // Pricing (Oman: flat VAT + card processing fee, no US zip-based sales tax)
+  // Processing fee: 2.95% for Oman addresses, 3.95% for everywhere else
+  const PAYMENT_PROCESSING_FEE_RATE = isOmanUser ? 2.95 : 3.95;
   const liveSubtotal = cartItems.reduce(
     (s: number, c: { price: number; accessories: number; qty: number }) =>
       s + (c.price + c.accessories) * c.qty,
     0,
   );
   const baseSubtotal = liveSubtotal > 0 ? liveSubtotal : (cartSummary?.subTotal ?? 0);
-  const baseShipping = isUaeShipping
-    ? getUaeOrderShipping(baseSubtotal)
+  const baseShipping = isOmanShipping
+    ? getOmanOrderShipping(baseSubtotal)
     : (cartSummary?.totalShippingCharges ?? 0);
   const minOrder = getMarketMinOrder(market);
   const belowMinOrder = !meetsMinOrder(baseSubtotal, minOrder);
   const minOrderRemaining = getMinOrderRemaining(baseSubtotal, minOrder);
-  const ratePercent = isUAEUser ? UAE_VAT_RATE * 100 : 0; // VAT applies only within Oman
+  const ratePercent = isOmanUser ? OMAN_VAT_RATE * 100 : 0; // VAT applies only within Oman
   const taxRate = ratePercent / 100;
   const liftFee = liftGate ? 75 : 0;
   const resFee = residential ? 199 : 0;
@@ -718,14 +718,8 @@ export default function CheckoutPage() {
       setOrderError("Please select a payment method to continue.");
       return;
     }
-    if (!isUaeShipping && method !== "stripe") {
-      setOrderError("Please pay online to continue.");
-      return;
-    }
-    if (method === "cod" && grandTotal >= 300) {
-      setOrderError(
-        "Cash on Delivery is not available for orders of OMR 300 or more. Please pay by card.",
-      );
+    if (method !== "stripe") {
+      setOrderError("Please pay by card to continue.");
       return;
     }
 
@@ -830,7 +824,7 @@ export default function CheckoutPage() {
           stripe,
           paymentMethodId: stripePm.paymentMethodId,
           amount: grandTotal,
-          currency: resolveCurrencyCode(rawProducts, isUAEUser),
+          currency: resolveCurrencyCode(rawProducts, isOmanUser),
           country: getLocationData()?.countryCode ?? billing.address.country,
           customer: billing,
           card: stripePm.card,
@@ -1373,7 +1367,7 @@ export default function CheckoutPage() {
               </>
             }
           />
-          {isUaeShipping && (
+          {isOmanShipping && (
             <>
               <div className="flex justify-between items-center">
                 <span className="text-gray-600 flex items-center gap-1">
@@ -1763,10 +1757,10 @@ export default function CheckoutPage() {
               </h2>
               {!isDesktop ? (
                 isCartLoading ? (
-                  <CheckoutPaymentSkeleton isUae={isUaeShipping} />
+                  <CheckoutPaymentSkeleton isOman={isOmanShipping} />
                 ) : (
                   <CheckoutPayment
-                    isUae={isUaeShipping}
+                    isOman={isOmanShipping}
                     orderTotal={grandTotal}
                     onHandleReady={(h) => {
                       paymentHandleRef.current = h;
@@ -2089,10 +2083,10 @@ export default function CheckoutPage() {
             <div className="h-px bg-gray-200 my-4" />
             {isDesktop ? (
               isCartLoading ? (
-                <CheckoutPaymentSkeleton isUae={isUaeShipping} />
+                <CheckoutPaymentSkeleton isOman={isOmanShipping} />
               ) : (
                 <CheckoutPayment
-                  isUae={isUaeShipping}
+                  isOman={isOmanShipping}
                   orderTotal={grandTotal}
                   onHandleReady={(h) => {
                     paymentHandleRef.current = h;

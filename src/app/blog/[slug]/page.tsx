@@ -15,7 +15,7 @@ const API_BASE = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://api.horecastore.om/api"
 ).replace(/\/?$/, "/");
 
-// This UAE storefront always queries the AE catalogue. Do not read
+// This Oman storefront always queries the OM catalogue. Do not read
 // headers()/cookies() here — that pair with generateStaticParams makes
 // Next.js 16 serve a 500 for every prerendered /blog/[slug] route.
 const COUNTRY_CODE = process.env.NEXT_PUBLIC_FORCE_COUNTRY ?? "OM";

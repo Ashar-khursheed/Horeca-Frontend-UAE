@@ -1,12 +1,12 @@
 import type { DefaultAddressCache } from "./locationStorage";
 
 /** Oman: product subtotal must be at least this (OMR) to place an order. */
-export const UAE_MIN_ORDER = 10;
+export const OMAN_MIN_ORDER = 10;
 /** Saudi Arabia: product subtotal must be at least this to place an order. */
 export const SAUDI_MIN_ORDER = 2000;
 /** Oman: flat 4 OMR shipping when subtotal is below 50; free at 50+. */
-export const UAE_FREE_SHIPPING_MIN = 50;
-export const UAE_FLAT_SHIPPING = 4;
+export const OMAN_FREE_SHIPPING_MIN = 50;
+export const OMAN_FLAT_SHIPPING = 4;
 
 export function isSaudiMarket(opts?: {
   countryName?: string | null;
@@ -23,7 +23,7 @@ export function getMarketMinOrder(opts?: {
   currencySymbol?: string | null;
 }): number {
   if (isSaudiMarket(opts)) return SAUDI_MIN_ORDER;
-  if (isUaeShippingMarket(opts)) return UAE_MIN_ORDER;
+  if (isOmanShippingMarket(opts)) return OMAN_MIN_ORDER;
   return 0;
 }
 
@@ -37,15 +37,15 @@ export function meetsMinOrder(subtotal: number, minOrder: number): boolean {
   return (Number(subtotal) || 0) >= minOrder;
 }
 
-export function getUaeMinOrderRemaining(subtotal: number): number {
-  return getMinOrderRemaining(subtotal, UAE_MIN_ORDER);
+export function getOmanMinOrderRemaining(subtotal: number): number {
+  return getMinOrderRemaining(subtotal, OMAN_MIN_ORDER);
 }
 
-export function meetsUaeMinOrder(subtotal: number): boolean {
-  return meetsMinOrder(subtotal, UAE_MIN_ORDER);
+export function meetsOmanMinOrder(subtotal: number): boolean {
+  return meetsMinOrder(subtotal, OMAN_MIN_ORDER);
 }
 
-export function isUaeShippingMarket(opts?: {
+export function isOmanShippingMarket(opts?: {
   countryName?: string | null;
   countryCode?: string | null;
   currencySymbol?: string | null;
@@ -60,9 +60,9 @@ export function isUaeShippingMarket(opts?: {
   return name.includes("oman") || code === "om";
 }
 
-export function getUaeOrderShipping(subtotal: number): number {
+export function getOmanOrderShipping(subtotal: number): number {
   if (!(subtotal > 0)) return 0;
-  return subtotal < UAE_FREE_SHIPPING_MIN ? UAE_FLAT_SHIPPING : 0;
+  return subtotal < OMAN_FREE_SHIPPING_MIN ? OMAN_FLAT_SHIPPING : 0;
 }
 
 const usChargeByLocation = (city: string, regionName: string): number => {
