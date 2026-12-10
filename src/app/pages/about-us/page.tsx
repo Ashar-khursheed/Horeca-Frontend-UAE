@@ -12,10 +12,6 @@ import {
   Zap,
   UtensilsCrossed,
   CreditCard,
-  Facebook,
-  Instagram,
-  Youtube,
-  Linkedin,
   ChevronRight,
 } from "lucide-react";
 
@@ -76,13 +72,6 @@ const serviceFeatures = [
     description:
       "Flexible, encrypted payment options with transparent pricing and no hidden costs — protecting your margins.",
   },
-];
-
-const socials = [
-  { icon: Facebook, href: "https://www.facebook.com/horecastoreamerica/", label: "Facebook" },
-  { icon: Instagram, href: "https://www.instagram.com/horecastoreamerica", label: "Instagram" },
-  { icon: Youtube, href: "https://www.youtube.com/@horecastoreinternational", label: "YouTube" },
-  { icon: Linkedin, href: "https://www.linkedin.com/company/horecastoreamerica/", label: "LinkedIn" },
 ];
 
 // ── Image placeholder (replace src with actual image path) ────────────────────
@@ -373,26 +362,11 @@ export default function AboutUsPage() {
         <h3 className="text-xl sm:text-3xl font-semibold text-gray-900 mb-4">
           Join the HorecaStore Community
         </h3>
-        <p className="text-sm sm:text-base text-gray-500 leading-relaxed max-w-2xl mx-auto mb-8">
+        <p className="text-sm sm:text-base text-gray-500 leading-relaxed max-w-2xl mx-auto mb-12">
           We're not just a procurement platform — we're a community of hospitality professionals.
-          Follow us for supplier tips, product launches, restaurant stories, and
+          Supplier tips, product launches, restaurant stories, and
           behind-the-scenes insights that keep you informed and inspired.
         </p>
-
-        <div className="flex items-center justify-center gap-4 mb-12">
-          {socials.map(({ icon: Icon, href, label }) => (
-            <Link
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={label}
-              className="w-11 h-11 rounded-full bg-[#186737] hover:bg-[#145c30] flex items-center justify-center transition-colors"
-            >
-              <Icon size={18} className="text-white" />
-            </Link>
-          ))}
-        </div>
 
         {/* Stats strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 bg-gray-50 rounded-2xl border border-gray-100 p-6">
