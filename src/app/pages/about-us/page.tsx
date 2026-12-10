@@ -62,7 +62,7 @@ const serviceFeatures = [
     icon: Zap,
     title: "Fast Delivery",
     description:
-      "With next-day and priority shipping, we keep your kitchen stocked when it matters most.",
+      "Delivery Time: 5 to 7 working days across the Sultanate of Oman.",
   },
   {
     icon: UtensilsCrossed,
@@ -400,7 +400,7 @@ export default function AboutUsPage() {
             { value: "25,000+", label: "Community Members" },
             { value: "100,000+", label: "Products Listed" },
             { value: "5,000+", label: "Businesses Served" },
-            { value: "50 States", label: "Nationwide Delivery" },
+            { value: "Oman", label: "Nationwide Delivery" },
           ].map(({ value, label }) => (
             <div key={label} className="flex flex-col items-center gap-1">
               <p className="text-2xl font-black text-[#186737]">{value}</p>

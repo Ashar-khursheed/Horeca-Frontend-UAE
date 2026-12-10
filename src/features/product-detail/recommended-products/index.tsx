@@ -19,8 +19,8 @@ const normalize = (p: any): RawApiProduct => {
   const currency = p.currency;
   const currencyStr: string =
     typeof currency === "object" && currency !== null
-      ? (currency.symbol ?? currency.name ?? "AED")
-      : (currency ?? "AED");
+      ? (currency.symbol ?? currency.name ?? "OMR")
+      : (currency ?? "OMR");
 
   return {
     ...p,

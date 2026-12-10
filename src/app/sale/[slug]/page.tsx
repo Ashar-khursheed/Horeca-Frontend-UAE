@@ -42,7 +42,7 @@ async function getCountryCode() {
     reqHeaders.get("x-country-code") ??
     cookieStore.get("hc_cc")?.value ??
     process.env.NEXT_PUBLIC_FORCE_COUNTRY ??
-    "AE"
+    "OM"
   );
 }
 

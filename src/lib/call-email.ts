@@ -1,11 +1,11 @@
 import nodemailer from "nodemailer";
 import { serverEnv } from "@/lib/server-env";
 
-export const SALES_CALL_EMAIL = "smdxb@horecastore.ae";
-export const SALES_CALL_CC = ["imran@horecastore.ae"];
+export const SALES_CALL_EMAIL = "smdxb@horecastore.om";
+export const SALES_CALL_CC = ["imran@horecastore.om"];
 export const SALES_CALL_BCC = [
-  "webdeveloper01@horecastore.ae",
-  "webdeveloper08@horecastore.ae",
+  "webdeveloper01@horecastore.om",
+  "webdeveloper08@horecastore.om",
 ];
 
 function escapeHtml(value: string) {
@@ -42,7 +42,7 @@ export function callEmailHtml(input: {
               <td style="padding:28px;">
                 <p style="margin:0 0 16px;font-size:15px;line-height:1.5;">A customer is waiting to speak with sales.</p>
                 <p style="margin:0 0 8px;font-size:14px;line-height:1.5;"><strong>Customer:</strong> ${name}</p>
-                <p style="margin:0 0 24px;font-size:14px;line-height:1.5;"><strong>Requested:</strong> ${when} (Dubai time)</p>
+                <p style="margin:0 0 24px;font-size:14px;line-height:1.5;"><strong>Requested:</strong> ${when} (Muscat time)</p>
                 <a href="${href}" style="display:inline-block;background:#186737;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 22px;border-radius:8px;">Join Video Call</a>
                 <p style="margin:24px 0 0;font-size:13px;line-height:1.5;color:#4b5563;">This link is temporary and confidential. It expires in one hour. Do not forward it.</p>
               </td>

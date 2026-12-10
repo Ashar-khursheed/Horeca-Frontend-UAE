@@ -129,7 +129,7 @@ async function resolveCountryCode(request: NextRequest): Promise<string> {
     } catch {}
   }
 
-  return "US";
+  return "OM";
 }
 
 function isPaymentGatewayReturn(request: NextRequest): boolean {
@@ -149,6 +149,15 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const hostname = getRequestHostname(request.headers, request.nextUrl.hostname);
   const proto = getRequestProtocol(request.headers, request.nextUrl.protocol);
+
+  const bareHost = hostname.replace(/^www\./, "");
+  if (bareHost === "horecastore.ae") {
+    const url = request.nextUrl.clone();
+    url.protocol = "https:";
+    url.hostname = "horecastoreoman.com";
+    url.port = "";
+    return NextResponse.redirect(url, 308);
+  }
 
   // Collapse http/https and www/non-www onto one origin before auth checks.
   // Payment gateways (and users) hit any of:

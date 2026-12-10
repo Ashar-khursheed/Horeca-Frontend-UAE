@@ -65,7 +65,7 @@ export interface NlpSearchResponse {
 
 // ── Adapt the flat NLP response into the nested shape the rest of the app expects ──
 export function toSearchSuggestions(raw: NlpSearchResponse): SearchSuggestions {
-  const currencySymbol = raw.data.filters?.priceRange?.currency?.symbol ?? "AED";
+  const currencySymbol = raw.data.filters?.priceRange?.currency?.symbol ?? "OMR";
 
   const products: SearchProduct[] = (raw.data.products ?? []).map((p) => ({
     id: p.id,

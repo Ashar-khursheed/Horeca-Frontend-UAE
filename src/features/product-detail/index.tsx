@@ -117,7 +117,7 @@ const ProductDetailPage = ({
     const price = productData.sale_price > 0 ? productData.sale_price : productData.price;
     const sku = productData.sku ?? "";
     const itemName = typeof productData.name === "string" ? productData.name : (productData.name as any)?.en ?? "";
-    const currency = productData.currency?.symbol || "AED";
+    const currency = productData.currency?.symbol || "OMR";
     const vendorId = productData.suppliers?.[0]?.vendor_id ?? "";
 
     void trackGtmEvent("view_item", {
@@ -298,7 +298,7 @@ const ProductDetailPage = ({
               activePrice={activePrice}
               activeOriginal={productData.price}
               unit={unit}
-              currency={productData.currency?.symbol || "AED"}
+              currency={productData.currency?.symbol || "OMR"}
               freeShipping={supplier?.free_shipping ?? false}
               deliveryDays={supplier?.delivery_days ?? ""}
               returnPolicy={supplier?.return_policy ?? ""}
@@ -310,7 +310,7 @@ const ProductDetailPage = ({
               activePrice={activePrice}
               activeOriginal={productData.price}
               unit={unit}
-              currency={productData.currency?.symbol || "AED"}
+              currency={productData.currency?.symbol || "OMR"}
               freeShipping={supplier?.free_shipping ?? false}
               deliveryDays={supplier?.delivery_days ?? ""}
               shipTo={

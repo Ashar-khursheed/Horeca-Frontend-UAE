@@ -114,7 +114,6 @@ const INITIAL_PRODUCTS: QuoteProduct[] = [
 ];
 
 const UAE_VAT_RATE = 0.05;
-const UAE = "United Arab Emirates";
 
 const fmtPrice = (n: number) =>
   Number(n).toLocaleString("en-US", {
@@ -316,7 +315,7 @@ const ProductRow = ({
               <span className="font-medium text-gray-700">
                 ${fmtPrice(product.shippingCost)}
               </span>{" "}
-              Mostly ships in {product.deliveryDays}
+              Delivery Time: 5 to 7 working days
             </p>
             <button
               onClick={() => onRemove(product.id)}
@@ -412,7 +411,7 @@ const MobileProductCard = ({
           <span className="font-medium text-gray-700">{product.warranty}</span>
         </p>
         <p className="text-xs text-gray-500">
-          Ships in {product.deliveryDays} · Shipping: ${fmtPrice(product.shippingCost)}
+          Delivery Time: 5 to 7 working days · Shipping: ${fmtPrice(product.shippingCost)}
         </p>
       </div>
 
@@ -741,7 +740,7 @@ export default function CreateQuotationPage() {
   });
 
   const visitorCode = (isoCode || "").toUpperCase();
-  const isUAE = visitorCode === "AE";
+  const isUAE = visitorCode === "OM";
   // Prices follow visitor geo (force_country). Do not use form shipping country —
   // selecting UAE was overwriting Redux and showing a Dirham symbol on INR amounts.
   const currencySymbol =
@@ -1461,7 +1460,7 @@ export default function CreateQuotationPage() {
                                         <CurrencySymbol currency={currencySymbol} fontsize="11px" />
                                         {fmtPrice(p.price)}
                                       </span>{" "}
-                                      Mostly ships in {p.deliveryDays}
+                                      Delivery Time: 5 to 7 working days
                                     </p>
                                     <button
                                       onClick={() => handleRemove(p.id)}
@@ -1546,7 +1545,7 @@ export default function CreateQuotationPage() {
                               <span className="font-medium text-gray-700">{p.warranty}</span>
                             </p> */}
                             <p className="text-xs text-gray-500 flex items-center flex-wrap gap-x-1">
-                              Ships in {p.deliveryDays} 
+                              Delivery Time: 5 to 7 working days 
                               {/* <span className="inline-flex items-center gap-0.5">
                                 <CurrencySymbol currency={currencySymbol} fontsize="11px" />
                                 {fmtPrice(p.shippingCost)}

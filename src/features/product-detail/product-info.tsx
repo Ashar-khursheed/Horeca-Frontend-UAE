@@ -190,12 +190,12 @@ export const ProductInfo = ({
             <div className="flex items-start gap-2 mb-3">
               <Truck size={16} className="text-[#186737] shrink-0 mt-0.5" />
               <div>
-                {country?.data?.name === "United Arab Emirates" && (
+                {(country?.data?.name ?? "").toLowerCase().includes("oman") && (
                   <p className="text-sm font-semibold text-gray-800">
                     Free Delivery in {country?.data?.name}
                   </p>
                 )}
-                <p className="text-xs text-gray-500 mt-0.5">Ships {deliveryDays}</p>
+                <p className="text-xs text-gray-500 mt-0.5">Delivery Time: 5 to 7 working days</p>
               </div>
             </div>
 

@@ -120,7 +120,7 @@ export default function NotFound() {
         It looks like this page is unavailable. Try using the search bar or
         looking through one of these links below. Still need help?{" "}
         <a
-          href="mailto:sales@thehorecastore.com"
+          href="mailto:hello@horecastoreoman.com"
           className="text-[#186737] font-semibold hover:underline"
         >
           Live Chat With Us!

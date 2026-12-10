@@ -1,13 +1,9 @@
 /**
- * Region of this build. This repository is the UAE storefront
- * (www.horecastore.ae).
+ * Region of this build. This branch is the Oman storefront
+ * (horecastoreoman.com).
  *
- * The configured site URL decides first: the www.horecastore.ae deployment is
- * built with NEXT_PUBLIC_REGION=US (verified on 2026-11-16: the live site
- * served the US homepage schema and US-priced Product schema after the first
- * SEO deploy), so the region variable alone cannot be trusted. Without a site
- * URL, UAE is the default and only an explicit US region switches to the US
- * site (compared case-insensitively; the README documents "uae").
+ * The configured site URL decides first. Without a site URL, Oman is the
+ * default and only an explicit US region switches to the US site.
  */
 const REGION = (process.env.NEXT_PUBLIC_REGION ?? "").toUpperCase();
 const CONFIGURED_SITE_URL =
@@ -25,12 +21,19 @@ function siteHost(url: string): string {
 
 const CONFIGURED_HOST = siteHost(CONFIGURED_SITE_URL);
 
-export const IS_UAE_REGION = CONFIGURED_HOST
-  ? CONFIGURED_HOST.endsWith(".ae")
+const IS_US_HOST =
+  CONFIGURED_HOST === "thehorecastore.com" ||
+  CONFIGURED_HOST.endsWith(".thehorecastore.com");
+
+export const IS_OMAN_REGION = CONFIGURED_HOST
+  ? !IS_US_HOST
   : !(REGION === "US" || REGION === "USA");
 
-const DEFAULT_SITE_URL = IS_UAE_REGION
-  ? "https://www.horecastore.ae"
+/** Older call sites still import this name. On this branch it means the Oman store. */
+export const IS_UAE_REGION = IS_OMAN_REGION;
+
+const DEFAULT_SITE_URL = IS_OMAN_REGION
+  ? "https://horecastoreoman.com"
   : "https://www.thehorecastore.com";
 
 export const SITE_URL = (CONFIGURED_SITE_URL || DEFAULT_SITE_URL).replace(
@@ -39,10 +42,10 @@ export const SITE_URL = (CONFIGURED_SITE_URL || DEFAULT_SITE_URL).replace(
 );
 
 /**
- * Country whose prices the store is listed in (AED for UAE, USD for US).
+ * Country whose prices the store is listed in (OMR for Oman, USD for US).
  * Structured data must always be built for this country, never for the
- * visitor's country: crawlers are geolocated too (Googlebot mostly crawls
- * from the US), and a converted amount labelled with the store currency is a
- * wrong price for Google Merchant Center and rich results.
+ * visitor's country: crawlers are geolocated too, and a converted amount
+ * labelled with the store currency is a wrong price.
  */
-export const STORE_COUNTRY_CODE = IS_UAE_REGION ? "AE" : "US";
+export const STORE_COUNTRY_CODE = IS_OMAN_REGION ? "OM" : "US";
+export const STORE_CURRENCY = IS_OMAN_REGION ? "OMR" : "USD";

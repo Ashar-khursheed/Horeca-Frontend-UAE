@@ -2,7 +2,7 @@ import { getAuthCookieDomain } from "@/utils/canonical-origin";
 import { getLocationData, setLocationData, type LocationData } from "@/utils/locationStorage";
 
 const GEO_API = `${process.env.NEXT_PUBLIC_API_BASE_URL}frontend/location`;
-const FALLBACK = "IN";
+const FALLBACK = "OM";
 const COOKIE_NAME = "hc_cc";
 const MANUAL_COOKIE = "hc_cc_manual";
 const MANUAL_KEY = "hc_country_manual";

@@ -132,11 +132,11 @@ function PromoCard({
           )}
         </PromoLink>
         <a
-          href="tel:+971800467322"
+          href="tel:+96899794123"
           className="inline-flex w-fit items-center gap-1.5 text-[#186737] font-semibold text-sm sm:text-[15px] my-1"
         >
           <Phone size={16} strokeWidth={2.2} />
-          800-467-322
+          +968 9979 4123
         </a>
         {cta && (
           <PromoLink target={target} className="w-fit outline-none">

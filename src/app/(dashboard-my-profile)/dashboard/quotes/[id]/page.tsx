@@ -300,7 +300,6 @@ export default function QuoteDetailPage() {
                 const image = item.product.image_urls?.en?.[0] ?? "";
                 const brand = item.product.brand?.name?.en ?? "";
                 const warranty = item.product.warranty_attribute?.en ?? "";
-                const deliveryDays = item.product_supplier?.delivery_days ?? "";
                 const lineTotal = Number(item.unit_price) * item.quantity;
                 const accessories = item.accessory_charges ?? [];
                 const accessoryTotal = Number(item.accessory_item_charge ?? 0);
@@ -336,9 +335,7 @@ export default function QuoteDetailPage() {
                                 {warranty}
                               </span>
                             )}
-                            {deliveryDays && (
-                              <span className="text-[11px] text-gray-400">Ships in {deliveryDays}</span>
-                            )}
+                            <span className="text-[11px] text-gray-400">Delivery Time: 5 to 7 working days</span>
                           </div>
                           <div className="flex items-center gap-2 mt-2 flex-wrap">
                             <span className="text-[11px] font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">

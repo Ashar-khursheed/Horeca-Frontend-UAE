@@ -41,17 +41,17 @@ export const STATIC_SEO = {
   },
   aboutUs: {
     title: IS_UAE_REGION
-      ? "About HorecaStore | Kitchen Equipment Supplier UAE"
+      ? "About HorecaStore | Kitchen Equipment Supplier Oman"
       : "About HorecaStore | Trusted Commercial Kitchen Equipment Supplier",
     description: IS_UAE_REGION
-      ? "HorecaStore is a Dubai-based supplier of commercial kitchen equipment, restaurant supplies and hotel supplies for businesses across the UAE."
+      ? "HorecaStore is a Muscat-based supplier of commercial kitchen equipment, restaurant supplies and hotel supplies for businesses across Oman."
       : "Learn about HorecaStore — your trusted U.S. supplier for commercial kitchen equipment, restaurant supplies, and hospitality solutions. Serving hotels, restaurants, and cafés nationwide.",
     robots: { index: true, follow: true },
     canonical: `${SITE}/pages/about-us`,
     og: {
       title: "About HorecaStore – Trusted Commercial Kitchen Equipment Supplier",
       description: IS_UAE_REGION
-        ? "Discover the story behind HorecaStore. We supply commercial kitchen equipment and restaurant supplies to hospitality businesses across the UAE."
+        ? "Discover the story behind HorecaStore. We supply commercial kitchen equipment and restaurant supplies to hospitality businesses across Oman."
         : "Discover the story behind HorecaStore. We supply commercial kitchen equipment and restaurant supplies to hospitality businesses across the United States.",
     },
   },

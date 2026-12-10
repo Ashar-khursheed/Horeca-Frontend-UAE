@@ -420,7 +420,7 @@ export default function NavigationStatic({
                       Call Us
                     </span>
                     <span className="text-[10px] xl:text-[11px] 2xl:text-xs font-semibold text-green-900 leading-tight group-hover:text-[#186737] transition-colors">
-                      800-467-322
+                      +968 9979 4123
                     </span>
                   </div>
                   <ChevronDown
@@ -464,7 +464,7 @@ export default function NavigationStatic({
                     {/* Action buttons */}
                     <div className="flex  border-gray-100s  w-[80%] mx-auto ">
                       <a
-                        href="tel:+18664467322"
+                        href="tel:+96899794123"
                         className="flex-1 flex flex-col items-center gap-1.5 py-3 hover:bg-[#f8fdf9] transition-colors group border-gray-100"
                       >
                         <div className="w-9 h-9 rounded-full bg-[#186737]/10 flex items-center justify-center group-hover:bg-[#186737] transition-colors">

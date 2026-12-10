@@ -293,7 +293,7 @@ export default function PartnerSupportPage() {
               <p className="text-sm font-bold text-blue-800 mb-1">Need Urgent Help?</p>
               <p className="text-xs text-blue-600 mb-4">For urgent issues, you can contact our vendor support team directly</p>
               <a
-                href="tel:+97143388499"
+                href="tel:+96899794123"
                 className="flex items-center justify-center gap-2 w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-[7px] transition-colors"
               >
                 <Phone size={14} />

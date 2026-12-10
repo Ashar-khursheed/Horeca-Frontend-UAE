@@ -39,14 +39,11 @@ import { useRef, useState } from "react";
 
 // ── Phone helpers (same logic as legacy contact form) ─────────────────────────
 const formatPhoneWithCursor = (value: string, cursorPosition: number) => {
-  const digitsOnly = value.replace(/\D/g, "");
+  const digitsOnly = value.replace(/\D/g, "").slice(0, 8);
   const digitsBeforeCursor = value.slice(0, cursorPosition).replace(/\D/g, "").length;
-
-  let formatted = "";
-  if (digitsOnly.length === 0) formatted = "";
-  else if (digitsOnly.length <= 3) formatted = `(${digitsOnly}`;
-  else if (digitsOnly.length <= 6) formatted = `(${digitsOnly.slice(0, 3)}) ${digitsOnly.slice(3)}`;
-  else formatted = `(${digitsOnly.slice(0, 3)}) ${digitsOnly.slice(3, 6)}-${digitsOnly.slice(6, 10)}`;
+  const formatted = digitsOnly.length > 4
+    ? `${digitsOnly.slice(0, 4)} ${digitsOnly.slice(4)}`
+    : digitsOnly;
 
   let newCursorPosition = 0;
   let digitCount = 0;
@@ -62,12 +59,7 @@ const formatPhoneWithCursor = (value: string, cursorPosition: number) => {
 
 const isValidPhoneNumber = (phone: string): { valid: boolean; message: string } => {
   const d = phone.replace(/\D/g, "");
-  if (d.length !== 10) return { valid: false, message: "Please enter a valid 10-digit US phone number" };
-  if (/^(\d)\1{9}$/.test(d)) return { valid: false, message: "Please enter a valid phone number (repeated digits not allowed)" };
-  const isSeq = (s: string) => { for (let i = 1; i < s.length; i++) if (parseInt(s[i]) !== (parseInt(s[i - 1]) + 1) % 10) return false; return true; };
-  if (isSeq(d)) return { valid: false, message: "Please enter a valid phone number (sequential digits not allowed)" };
-  if (d[0] === "0" || d[0] === "1") return { valid: false, message: "Area code cannot start with 0 or 1" };
-  if (d[3] === "0" || d[3] === "1") return { valid: false, message: "Invalid exchange code in phone number" };
+  if (d.length !== 8) return { valid: false, message: "Please enter a valid 8-digit Oman phone number" };
   return { valid: true, message: "" };
 };
 
@@ -85,7 +77,7 @@ const stats = [
   { icon: Star, value: "98%", label: "Customer Satisfaction" },
   { icon: UtensilsCrossed, value: "5,000+", label: "Restaurants" },
   { icon: Globe, value: "500+", label: "International Brands" },
-  { icon: Truck, value: "24–48h", label: "Delivery Time" },
+  { icon: Truck, value: "5 to 7 working days", label: "Delivery Time" },
 ];
 
 const logos = [
@@ -109,7 +101,7 @@ export default function ContactUsPage() {
     name: "",
     email: "",
     phone: "",
-    countryCode: "+1",
+    countryCode: "+968",
     topic: "",
     orderId: "",
     message: "",
@@ -324,7 +316,7 @@ export default function ContactUsPage() {
                       name: "",
                       email: "",
                       phone: "",
-                      countryCode: "+1",
+                      countryCode: "+968",
                       topic: "",
                       orderId: "",
                       message: "",
@@ -432,8 +424,8 @@ export default function ContactUsPage() {
                             }
                           }
                         }}
-                        maxLength={14}
-                        placeholder="800-467-322"
+                        maxLength={9}
+                        placeholder="+968 9979 4123"
                         className="flex-1 px-3 text-sm outline-none bg-white placeholder:text-gray-300"
                       />
                     </div>
@@ -661,10 +653,10 @@ export default function ContactUsPage() {
                   Contact Numbers
                 </p>
                 <a
-                  href="tel:+18664467322"
+                  href="tel:+96899794123"
                   className="flex items-center gap-2 text-sm font-semibold text-[#186737] hover:underline"
                 >
-                  <Phone size={13} />  800-467-322
+                  <Phone size={13} />  +968 9979 4123
                 </a>
                 {/* <a
                   href="tel:+18664467323"
@@ -675,7 +667,7 @@ export default function ContactUsPage() {
               </div>
 
               {/* <a
-                href="tel:+18664467322"
+                href="tel:+96899794123"
                 className="mt-4 flex items-center justify-center gap-2 h-10 w-full rounded-[8px] bg-[#186737] hover:bg-[#145c30] text-white text-xs font-bold transition-all"
               >
                 <Phone size={13} /> Call Us 
@@ -692,14 +684,14 @@ export default function ContactUsPage() {
                   <h3 className="text-sm font-bold text-gray-800">
                     Visit Our Showroom
                   </h3>
-                  <p className="text-[11px] text-gray-400">Al Quoz , UAE</p>
+                  <p className="text-[11px] text-gray-400">Shatti Al Qurum, Muscat</p>
                 </div>
               </div>
 
               <div className="rounded-[10px] overflow-hidden border border-gray-100 mb-4">
                 <iframe
                   title="HorecaStore Showroom"
-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3616.367791343907!2d55.152984100000005!3d24.987615599999998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5f696ace7f836b%3A0x21daeb3972b6e8f8!2sHORECASTORE!5e0!3m2!1sen!2sin!4v1789468932383!5m2!1sen!2sin"
+src="https://maps.google.com/maps?q=Shatti%20Al%20Qurum%2C%20Muscat%2C%20Oman&z=14&output=embed"
                   // src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d14465.471118310705!2d55.152984!3d24.987616!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5f696ace7f836b%3A0x21daeb3972b6e8f8!2sHORECASTORE!5e0!3m2!1sen!2sae!4v1787865617317!5m2!1sen!2sae"
                   width="100%"
                   height="160"
@@ -714,14 +706,11 @@ src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3616.367791343907!2d5
 
               <div className="space-y-1 mb-4">
                 <p className="text-xs font-semibold text-gray-700">
-                FAB Compound, Building 5 - Warehouse Unit 9 A
-                </p>
-                <p className="text-xs text-gray-500">
-                Dubai Investment Park First - Dubai - United Arab Emirates
+                Shatti Al Qurum, Muscat, Sultanate of Oman.
                 </p>
               </div>
               <a
-                href="https://maps.google.com"
+                href="https://maps.google.com/?q=Shatti+Al+Qurum,+Muscat,+Oman"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 h-10 w-full rounded-[8px] border border-[#186737] text-[#186737] hover:bg-[#186737] hover:text-white text-xs font-bold transition-all"
@@ -750,12 +739,12 @@ src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3616.367791343907!2d5
                 support.
               </p>
               <a
-                href="https://api.whatsapp.com/send/?phone=971800467322&text=Hello%20HorecaStore&type=phone_number&app_absent=0"
+                href="https://api.whatsapp.com/send/?phone=96892550903&text=Hello%20HorecaStore&type=phone_number&app_absent=0"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 h-10 w-full rounded-[8px] bg-green-500 hover:bg-green-600 text-white text-xs font-bold transition-all"
               >
-                <MessageCircle size={13} /> Message Us
+                <MessageCircle size={13} /> WhatsApp +968 9255 0903
               </a>
             </div>
 
@@ -769,10 +758,10 @@ src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3616.367791343907!2d5
                   Email Us Directly
                 </p>
                 <a
-                  href="mailto:hello@horecastore.ae"
+                  href="mailto:hello@horecastoreoman.com"
                   className="text-xs text-[#186737] hover:underline break-all"
                 >
-                  hello@horecastore.ae
+                  hello@horecastoreoman.com
                 </a>
               </div>
             </div>

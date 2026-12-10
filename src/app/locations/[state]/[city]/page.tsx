@@ -7,6 +7,7 @@ import LocationPageClient from "@/features/location/LocationPageClient";
 import type { LocationPageData } from "@/features/location/LocationPageClient";
 import type { RawApiProduct } from "@/components/product-card";
 import { revalidate } from "@/utils";
+import { SITE_URL } from "@/utils/site-url";
 
 interface PageProps {
   params: Promise<{ state: string; city: string }>;
@@ -133,12 +134,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description,
     robots: { index: true, follow: true },
     alternates: {
-      canonical: `https://www.thehorecastore.com/locations/${state}/${city}`,
+      canonical: `${SITE_URL}/locations/${state}/${city}`,
     },
     openGraph: {
       title: trans?.og_title ?? title ?? undefined,
       description: trans?.og_description ?? description,
-      url: `https://www.thehorecastore.com/locations/${state}/${city}`,
+      url: `${SITE_URL}/locations/${state}/${city}`,
       type: "website",
       images: res.data.banner_url
         ? [{ url: res.data.banner_url, alt: res.data.name }]

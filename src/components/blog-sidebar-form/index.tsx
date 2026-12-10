@@ -50,7 +50,7 @@ export default function BlogSidebarForm({ type = "Blog Form" }: BlogSidebarFormP
   }, []);
 
   const country = useSelector((s: RootState) => s.country?.data);
-  const countryCode = isMounted && country?.phone_code ? country.phone_code : "+971"; // Fallback to UAE
+  const countryCode = isMounted && country?.phone_code ? country.phone_code : "+968"; // Fallback to Oman
 
   const formik = useFormik({
     initialValues: {

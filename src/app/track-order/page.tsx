@@ -621,11 +621,9 @@ function OrderDetail({ order, onReset }: { order: ApiTrackingOrder; onReset: () 
                                 {warranty}
                               </span>
                             )}
-                            {op.product_supplier?.delivery_days && (
-                              <span className="text-[11px] text-gray-400">
-                                Ships in {op.product_supplier.delivery_days}
-                              </span>
-                            )}
+                            <span className="text-[11px] text-gray-400">
+                              Delivery Time: 5 to 7 working days
+                            </span>
                           </div>
                           {estDelivery && (
                             <p className="text-[11px] text-[#186737] font-medium mt-1">
@@ -1036,7 +1034,7 @@ function OrderDetail({ order, onReset }: { order: ApiTrackingOrder; onReset: () 
               </button>
               <button className="flex items-center justify-center gap-1.5 py-2.5 rounded-[7px] border border-[#186737] text-[#186737] text-xs font-semibold hover:bg-[#f0f9f4] transition-colors">
                 <Phone size={13} />
-        <a href="tel:+18664467322" className="flex gap-1.5 items-center">  <Phone size={13} />
+        <a href="tel:+96899794123" className="flex gap-1.5 items-center">  <Phone size={13} />
                 Call Now</a>
               </button>
               <button className="flex items-center justify-center gap-1.5 py-2.5 rounded-[7px] bg-gray-50 text-gray-600 text-xs font-semibold hover:bg-gray-100 transition-colors">

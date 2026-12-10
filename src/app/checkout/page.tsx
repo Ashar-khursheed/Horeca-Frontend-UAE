@@ -208,7 +208,7 @@ export default function CheckoutPage() {
 
   // Sourced from the `frontend/countries/...` API response in Redux (state.country.data.name),
   // not the saved address â€" that API call is the source of truth for VAT/processing-fee eligibility.
-  const isUAEUser = country?.data?.name === "United Arab Emirates";
+  const isUAEUser = (country?.data?.name ?? "").toLowerCase().includes("oman");
 
   // Mobile step (1 = Contact + Address, 2 = Cart + Payment)
   const [mobileStep, setMobileStep] = useState(1);
@@ -355,7 +355,7 @@ export default function CheckoutPage() {
     const loc = getLocationData();
     const currencySymbol =
       products[0]?.product?.currency?.symbol ??
-      (loc?.countryCode === "AE" ? "AED" : undefined);
+      (loc?.countryCode === "OM" ? "OMR" : undefined);
     const uaeShipping = isUaeShippingMarket({
       countryName:
         country?.data?.name ??
@@ -460,7 +460,7 @@ export default function CheckoutPage() {
   const minOrder = getMarketMinOrder(market);
   const belowMinOrder = !meetsMinOrder(baseSubtotal, minOrder);
   const minOrderRemaining = getMinOrderRemaining(baseSubtotal, minOrder);
-  const ratePercent = isUAEUser ? UAE_VAT_RATE * 100 : 0; // VAT applies only within the UAE
+  const ratePercent = isUAEUser ? UAE_VAT_RATE * 100 : 0; // VAT applies only within Oman
   const taxRate = ratePercent / 100;
   const liftFee = liftGate ? 75 : 0;
   const resFee = residential ? 199 : 0;
@@ -722,9 +722,9 @@ export default function CheckoutPage() {
       setOrderError("Please pay online to continue.");
       return;
     }
-    if (method === "cod" && grandTotal >= 3000) {
+    if (method === "cod" && grandTotal >= 300) {
       setOrderError(
-        "Cash on Delivery is not available for orders of AED 3,000 or more. Please pay by card.",
+        "Cash on Delivery is not available for orders of OMR 300 or more. Please pay by card.",
       );
       return;
     }
@@ -1540,7 +1540,7 @@ export default function CheckoutPage() {
           order goes through smoothly.
         </p>
         <a
-          href="https://wa.me/971521423281"
+          href="https://wa.me/96892550903"
           target="_blank"
           rel="noreferrer"
           className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#25D366] px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-[#25D366]/40 hover:bg-[#1ebe5d]"
@@ -1830,7 +1830,7 @@ export default function CheckoutPage() {
                   make sure your order goes through smoothly.
                 </p>
                 <a
-                  href="https://wa.me/971521423281"
+                  href="https://wa.me/96892550903"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#25D366] px-3 py-2 text-xs font-bold text-white shadow-md shadow-[#25D366]/40"
@@ -2039,8 +2039,8 @@ export default function CheckoutPage() {
           </h3>
           <p>
             This Order &amp; Delivery Acknowledgement (&quot;Declaration&quot;)
-            is entered into by the undersigned Customer and The HorecaStore Middle East FZC, a company incorporated under the laws of the United Arab Emirates,
-            with its registered office in Al Quoz - Al Quoz Industrial Area 3 - Dubai - United Arab Emirates
+            is entered into by the undersigned Customer and HorecaStore, a company incorporated under the laws of the Sultanate of Oman,
+            with its registered office in Shatti Al Qurum, Muscat, Sultanate of Oman.
           </p>
           <p>
             By placing an order and/or signing this Declaration, the Customer

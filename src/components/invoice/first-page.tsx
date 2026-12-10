@@ -358,8 +358,8 @@
 // // //         <p className="font-bold">THE HORECA STORE INC.</p>
 // // //         <p>8800 Bissonnet Street, Ste A,</p>
 // // //         <p>Houston, Texas 77074</p>
-// // //         <p>Phone: 1 800-467-322</p>
-// // //         <p>Email: sales@thehorecastore.com</p>
+// // //         <p>Phone: 1 +968 9979 4123</p>
+// // //         <p>Email: hello@horecastoreoman.com</p>
 // // //         <p>www.thehorecastore.com</p>
 // // //       </div>
 // // //     </div>
@@ -802,7 +802,7 @@
 // //   address1: "8950 Glenhurst Street, Ste A",
 // //   address2: "Houston, Texas, 77036 USA",
 // //   phone: "+1 (888) 616-0111",
-// //   email: "sales@thehorecastore.com",
+// //   email: "hello@horecastoreoman.com",
 // //   website: "www.thehorecastore.com",
 // //   logoUrl: "https://thehorecastore.com/logo.png", // Replace with actual logo URL or base64
 // // };
@@ -1731,8 +1731,8 @@
 //   name: "THE HORECA STORE INC.",
 //   address1: "8800 Bissonnet Street, Ste A,",
 //   address2: "Houston, Texas 77074",
-//   phone: "1 800-467-322",
-//   email: "sales@thehorecastore.com",
+//   phone: "1 +968 9979 4123",
+//   email: "hello@horecastoreoman.com",
 //   website: "www.thehorecastore.com",
 //   logoUrl: "https://thehorecastore.com/logo.png",
 // };

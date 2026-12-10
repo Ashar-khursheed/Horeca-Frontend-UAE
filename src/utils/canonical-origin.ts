@@ -2,7 +2,7 @@
  * Keep www / non-www and http / https on a single origin.
  *
  * localStorage cannot be shared across hosts, so
- * www.staging-uae.horecastore.ae and staging-uae.horecastore.ae
+ * www.staging-uae.horecastore.om and staging-uae.horecastore.om
  * must redirect to one hostname. Cookies use the parent host so
  * they survive the hop.
  */
@@ -41,7 +41,7 @@ export function getCanonicalHostname(hostname: string): string {
 
   const bare = getBareHostname(host);
 
-  // www.staging-uae.horecastore.ae is a subdomain typo of staging-uae...,
+  // www.staging-uae.horecastore.om is a subdomain typo of staging-uae...,
   // not a real apex-www pair. Always drop that extra www.
   if (host.startsWith("www.") && host.split(".").length >= 4) {
     return bare;

@@ -40,7 +40,7 @@ function adaptBackendSearchProducts(raw: BackendSearchResponse): SearchProduct[]
       parent_category_url_resolved: "",
       price: supplier?.price ?? 0,
       sale_price: salePrice,
-      currency: { symbol: p.currency?.symbol ?? "AED", title: p.currency?.title ?? "" },
+      currency: { symbol: p.currency?.symbol ?? "OMR", title: p.currency?.title ?? "" },
       quote_available: !!p.for_quotes,
       isRequired: false,
       in_wishlist: p.in_wishlist,
@@ -76,7 +76,7 @@ export function AddProductModal({
   onClose: () => void;
   onAdd: (product: SearchProduct) => void;
   addedIds: number[];
-  /** Show 5% VAT + total per product — only applies within the UAE. */
+  /** Show 5% VAT + total per product — only applies within Oman. */
   isUAE?: boolean;
 }) {
   const [query, setQuery] = useState("");
@@ -214,11 +214,9 @@ export function AddProductModal({
                           </p>
                         </>
                       )} */}
-                      {supplier?.delivery_days && (
-                        <p className="text-[11px] text-gray-400 mt-0.5">
-                          Ships in {supplier.delivery_days}
-                        </p>
-                      )}
+                      <p className="text-[11px] text-gray-400 mt-0.5">
+                        Delivery Time: 5 to 7 working days
+                      </p>
                     </div>
                     <button
                       onClick={() => onAdd(p)}

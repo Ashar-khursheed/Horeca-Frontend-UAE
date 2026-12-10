@@ -309,7 +309,7 @@ export default function ComparePage() {
                           sale_price: product.salePrice ?? 0,
                           avg_rating: product.rating ?? null,
                           total_reviews: product.totalReviews ?? 0,
-                          currency: { symbol: product.currency ?? "AED" },
+                          currency: { symbol: product.currency ?? "OMR" },
                           images: product.image ? [product.image] : [],
                           min_quantity: product.minQuantity ?? 1,
                           is_fixed: product.isFixed ?? false,

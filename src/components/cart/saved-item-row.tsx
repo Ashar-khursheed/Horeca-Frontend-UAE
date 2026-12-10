@@ -106,7 +106,7 @@ export default function SavedItemRow({
             {item.freeShipping ? "Free Shipping" : "Shipping charges apply"}
           </span>
           <span className="text-gray-300">·</span>
-          <span>Ships in {item.deliveryDays}</span>
+          <span>Delivery Time: 5 to 7 working days</span>
         </div>
 
         {/* Price — visible on mobile below meta */}

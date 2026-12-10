@@ -383,14 +383,12 @@ const Header = () => (
       <Text style={S.headerSub}>Save Money, Simplify Procurement.</Text>
     </View>
     <View style={S.headerRight}>
-      <Text style={S.headerRightBold}>HORECA TRADING CO LLC..</Text>
-      <Text style={S.headerRightText}>Showroom 01 - Building No 9 19th
-Street</Text>
-      <Text style={S.headerRightText}>Dubai - United Arab Emirates</Text>
-      <Text style={S.headerRightText}>Phone:800-467-322
+      <Text style={S.headerRightBold}>HorecaStore Oman</Text>
+      <Text style={S.headerRightText}>Shatti Al Qurum, Muscat, Sultanate of Oman.</Text>
+      <Text style={S.headerRightText}>Phone: +968 9979 4123
 </Text>
-      <Text style={S.headerRightText}>Email: hello@horecastore.ae</Text>
-      <Text style={[S.headerRightText, S.footerGreen]}>www.horecastore.ae</Text>
+      <Text style={S.headerRightText}>Email: hello@horecastoreoman.com</Text>
+      <Text style={[S.headerRightText, S.footerGreen]}>horecastoreoman.com</Text>
     </View>
   </View>
 );
@@ -838,7 +836,7 @@ const BankBox = () => (
     <Text style={S.bankHeader}>Bank Details</Text>
     {[
       ["Account Name", "THE HORECA STORE INC", false],
-      ["Beneficiary Address", "Showroom 01 - Building No 9 19th Street Dubai - United Arab Emirates", false],
+      ["Beneficiary Address", "Shatti Al Qurum, Muscat, Sultanate of Oman.", false],
       ["Account No", "1015 9086 9400 1", false],
       ["Bank", "Emirates NBD", false],
       ["Swift Code", "EBILAEADXX", false],
@@ -889,7 +887,7 @@ const PageFooter = ({ page, total }: { page: number; total: number }) => (
   <View style={S.footer}>
     <Text style={S.footerText}>
       Order Online at{" "}
-      <Text style={S.footerGreen}>www.horecastore.ae</Text>
+      <Text style={S.footerGreen}>horecastoreoman.com</Text>
     </Text>
     <Text style={S.footerText}>
       Page {page} of {total}

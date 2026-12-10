@@ -84,7 +84,7 @@ export const updateProfileSchema = Yup.object({
     .max(60, "Maximum 60 characters."),
   country_code: Yup.string()
     .required("Country code is required.")
-    .matches(/^\+?[0-9]{1,5}$/, "Enter a valid country code (e.g. +971)."),
+    .matches(/^\+?[0-9]{1,5}$/, "Enter a valid country code (e.g. +968)."),
   mobile_number: Yup.string()
     .required("Mobile number is required."),
   type: Yup.string().required("Account type is required."),

@@ -63,9 +63,9 @@ const resolveStr = (
 const resolveCurrencySymbol = (
   c: string | { name?: string; symbol?: string } | undefined,
 ): string => {
-  if (!c) return "AED";
+  if (!c) return "OMR";
   if (typeof c === "string") return c;
-  return c.symbol ?? c.name ?? "AED";
+  return c.symbol ?? c.name ?? "OMR";
 };
 
 const getToken = (): string | null => {
@@ -91,7 +91,7 @@ function fireAddToCartGTM(params: {
   currencySymbol: string;
 }) {
   void trackGtmEvent("add_to_cart", {
-    currency: params.currencySymbol || "AED",
+    currency: params.currencySymbol || "OMR",
     value: params.price * params.quantity,
     items: [
       {

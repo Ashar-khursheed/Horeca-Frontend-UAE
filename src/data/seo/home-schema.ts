@@ -9,7 +9,7 @@ const KNOWS_ABOUT = [
   "Restaurant Supplies",
 ];
 
-/** www.horecastore.ae: the UAE business, matching the address and phones in the site footer. */
+/** horecastoreoman.com: Oman business, matching the address and phones in the site footer. */
 function uaeHomeSchema() {
   const org = `${SITE_URL}/#organization`;
   return {
@@ -19,31 +19,30 @@ function uaeHomeSchema() {
         "@type": "Organization",
         "@id": org,
         name: "HorecaStore",
-        alternateName: "HorecaStore UAE",
+        alternateName: "HorecaStore Oman",
         url: SITE_URL,
         logo: LOGO,
-        email: "sales@horecastore.ae",
+        email: "hello@horecastoreoman.com",
         description:
-          "UAE supplier of commercial kitchen equipment, restaurant supplies and hotel supplies for restaurants, hotels, cafés and catering businesses.",
+          "Oman supplier of commercial kitchen equipment, restaurant supplies and hotel supplies in Shatti Al Qurum, Muscat. Delivery Time: 5 to 7 working days. Prices in OMR.",
         contactPoint: [
           {
             "@type": "ContactPoint",
-            telephone: "+971-800-467322",
+            telephone: "+968-9979-4123",
             contactType: "sales",
-            areaServed: "AE",
+            areaServed: "OM",
             availableLanguage: ["English", "Arabic"],
           },
           {
             "@type": "ContactPoint",
-            telephone: "+971-4-224-5818",
+            telephone: "+968-9979-4123",
             contactType: "customer service",
-            areaServed: "AE",
+            areaServed: "OM",
           },
         ],
         knowsAbout: KNOWS_ABOUT,
         sameAs: [
-          "https://www.facebook.com/horecastore.ae",
-          "https://www.instagram.com/horecastore.ae",
+          "https://horecastoreoman.com",
           "https://www.linkedin.com/company/horecastore/",
         ],
       },
@@ -53,17 +52,17 @@ function uaeHomeSchema() {
         name: "HorecaStore",
         image: LOGO,
         url: SITE_URL,
-        telephone: "+971-4-224-5818",
-        email: "sales@horecastore.ae",
-        currenciesAccepted: "AED",
+        telephone: "+968-9979-4123",
+        email: "hello@horecastoreoman.com",
+        currenciesAccepted: "OMR",
         address: {
           "@type": "PostalAddress",
-          streetAddress: "FAB Compound, Building 5 - Warehouse Unit 9 A",
-          addressLocality: "Dubai Investment Park First",
-          addressRegion: "Dubai",
-          addressCountry: "AE",
+          streetAddress: "Shatti Al Qurum",
+          addressLocality: "Muscat",
+          addressRegion: "Muscat",
+          addressCountry: "OM",
         },
-        areaServed: { "@type": "Country", name: "United Arab Emirates" },
+        areaServed: { "@type": "Country", name: "Sultanate of Oman" },
         parentOrganization: { "@id": org },
       },
       {
@@ -72,7 +71,7 @@ function uaeHomeSchema() {
         url: SITE_URL,
         name: "HorecaStore",
         publisher: { "@id": org },
-        inLanguage: "en-AE",
+        inLanguage: "en-OM",
       },
     ],
   };

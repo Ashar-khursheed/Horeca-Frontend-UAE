@@ -78,11 +78,11 @@ export default function MegaSalePage() {
   }, [activeCategoryId, filtersData, locale]);
 
   const activeCategoryName = useMemo(() => {
-    if (!activeCategoryId) return " Dubai Summer Sale";
+    if (!activeCategoryId) return " Oman Summer Sale";
     const found = filtersData?.categories?.find(
       (c: any) => c.id === activeCategoryId || c.slug === activeCategoryId
     );
-    return found ? resolveStr(found.name, locale) : " Dubai Summer Sale";
+    return found ? resolveStr(found.name, locale) : " Oman Summer Sale";
   }, [activeCategoryId, filtersData, locale]);
 
   // Debounce search query
@@ -236,7 +236,7 @@ export default function MegaSalePage() {
   return (
     <>
       {/* <div>
-        <Image src={BannerMegaSale} alt=" Dubai Summer Sale Banner" className="w-full h-auto object-cover" />
+        <Image src={BannerMegaSale} alt=" Oman Summer Sale Banner" className="w-full h-auto object-cover" />
       </div> */}
  <div className="w-full">
         <Image
@@ -256,7 +256,7 @@ export default function MegaSalePage() {
       <div className="bg-[#E2E8F04D] border-b-2 border-[#E2E8F0] py-6">
         <div className="global-container">
           <p className="text-sm md:text-base text-black font-normal">
-          The heat is on, and so are the deals! Enjoy up to <b>60% OFF</b> during our Dubai Summer Sale on your favorite picks. Limited-time offers, limited stock—shop now before they're gone!
+          The heat is on, and so are the deals! Enjoy up to <b>60% OFF</b> during our Oman Summer Sale on your favorite picks. Limited-time offers, limited stock—shop now before they're gone!
           </p>
         </div>
       </div>

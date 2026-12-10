@@ -57,24 +57,26 @@ export function resolveCurrencyCode(
       ? currency
       : (currency?.title ?? currency?.name ?? currency?.symbol ?? "");
   const value = String(raw).trim().toUpperCase();
-  if (value.includes("AED") || value === "د.إ") return "AED";
+  if (value.includes("OMR") || value === "د.إ") return "OMR";
   if (value.includes("USD") || value === "$") return "USD";
-  return isUAEUser ? "AED" : "USD";
+  return isUAEUser ? "OMR" : "USD";
 }
 
 export function toIsoCountry(nameOrCode: string | null | undefined): string {
   const raw = (nameOrCode ?? "").trim();
-  if (!raw) return "US";
+  if (!raw) return "OM";
   if (/^[a-z]{2}$/i.test(raw)) return raw.toUpperCase();
   const map: Record<string, string> = {
     "united states": "US",
     usa: "US",
     "united arab emirates": "AE",
     uae: "AE",
+    oman: "OM",
+    "sultanate of oman": "OM",
     canada: "CA",
     "united kingdom": "GB",
     australia: "AU",
     india: "IN",
   };
-  return map[raw.toLowerCase()] ?? "US";
+  return map[raw.toLowerCase()] ?? "OM";
 }

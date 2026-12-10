@@ -1194,8 +1194,8 @@ export const FEATURED_DATA_TWO =  [
         map: 0,
         inventory: null,
         in_stock: 1,
-        best_delivery_days: "2 to 3 Days",
-        delivery_days: "2 to 3 Days",
+        best_delivery_days: "5 to 7 working days",
+        delivery_days: "5 to 7 working days",
         return_policy: "30 Days",
         free_shipping: 1,
         warranty_information: "0",
@@ -1238,8 +1238,8 @@ export const FEATURED_DATA_TWO =  [
         map: 0,
         inventory: null,
         in_stock: 1,
-        best_delivery_days: "2 to 3 Days",
-        delivery_days: "2 to 3 Days",
+        best_delivery_days: "5 to 7 working days",
+        delivery_days: "5 to 7 working days",
         return_policy: "30 Days",
         free_shipping: 1,
         warranty_information: "0",
@@ -1282,8 +1282,8 @@ export const FEATURED_DATA_TWO =  [
         map: 0,
         inventory: null,
         in_stock: 1,
-        best_delivery_days: "2 to 3 Days",
-        delivery_days: "2 to 3 Days",
+        best_delivery_days: "5 to 7 working days",
+        delivery_days: "5 to 7 working days",
         return_policy: "30 Days",
         free_shipping: 1,
         warranty_information: "0",
@@ -7509,12 +7509,12 @@ export const ContactUsFAQ = [
     questions: [
       {
         question: "What is HorecaStore?",
-        answer: `HorecaStore isn't just an online supplier — it's a platform built with heart, purpose, and the mission to support the heroes behind every restaurant, hotel, café, and commercial kitchen across the U.S. <br />
+        answer: `HorecaStore isn't just an online supplier — it's a platform built with heart, purpose, and the mission to support the heroes behind every restaurant, hotel, café, and commercial kitchen across Oman. <br />
                     We are dedicated to the Food Service industry, providing everything from commercial kitchen equipment and guest amenities to essential back-of-house supplies — all tailored to meet the real needs of hospitality professionals`,
       },
       {
         question: "Is HorecaStore legit? Can I trust this site?",
-        answer: `Yes, 100%. HorecaStore is a fully registered, tax-compliant B2B platform operating across the UAE and USA. We're trusted by 5,000+ businesses, including IHG Hotels, The Cheesecake Factory, Salt Bae, and hundreds of beloved local restaurants. We believe trust is earned, not claimed. Your success is our business, and we're here to grow with you, not just sell to you.`,
+        answer: `Yes, 100%. HorecaStore is a fully registered, tax-compliant B2B platform operating across Oman. We're trusted by restaurants, hotels, and cafés. We believe trust is earned, not claimed. Your success is our business, and we're here to grow with you, not just sell to you.`,
       },
       {
         question: "Why should I buy from HorecaStore instead of Amazon or local suppliers?",
@@ -7616,27 +7616,27 @@ export const ContactUsFAQ = [
     questions: [
       {
         question: "Where do you deliver?",
-        answer: "We proudly deliver across the U.S., with a focus on supporting restaurants, hotels, and commercial kitchens nationwide.",
+        answer: "We deliver across the Sultanate of Oman, including Muscat, from Shatti Al Qurum. Delivery Time: 5 to 7 working days.",
       },
       {
         question: "Why are some delivery times longer than others?",
-        answer: "Delivery time depends on the product type and where it's coming from. Some items ship directly from our warehouses, while others are sourced from partner suppliers or custom-made just for you. We always display estimated shipping dates clearly, so you know what to expect.",
+        answer: "Delivery Time: 5 to 7 working days across Oman.",
       },
       {
         question: "How fast is delivery?",
-        answer: "Most in-stock items are shipped within 2–5 business days, depending on your location and the type of product. You'll see an estimated shipping date clearly displayed on each product page and again at checkout. Once your order is dispatched, you'll receive a tracking number to follow your shipment every step of the way.",
+        answer: "Delivery Time: 5 to 7 working days. You will see this on the product page, in your cart, and at checkout.",
       },
       {
         question: "Do you offer urgent same-day or next-day delivery?",
-        answer: "Yes, we offer same-day or next-day delivery for select products and locations — available at an additional cost. Since this service isn't available everywhere, we recommend reaching out to us via live chat or phone before placing your order.",
+        answer: "Standard delivery is 5 to 7 working days across Oman. For a tighter date, call +968 9979 4123 or WhatsApp +968 9255 0903 before you order.",
       },
       {
         question: "Do you provide doorstep delivery?",
-        answer: "Yes, we do! We deliver straight to your doorstep nationwide, whether it's a hotel, restaurant, central kitchen, or warehouse.",
+        answer: "Yes. We deliver to hotels, restaurants, cafés, and warehouses across Oman. Delivery Time: 5 to 7 working days.",
       },
       {
         question: "Can I order now and deliver later?",
-        answer: "Yes, you can. Just mention your preferred delivery date at checkout or email us at hello@horecastore.ae — we'll schedule it accordingly.",
+        answer: "Yes, you can. Just mention your preferred delivery date at checkout or email us at hello@horecastoreoman.com — we'll schedule it accordingly.",
       },
       {
         question: "How do I track my order?",
@@ -7648,7 +7648,7 @@ export const ContactUsFAQ = [
       },
       {
         question: "Who should I reach out to if my delivery is delayed?",
-        answer: "If your delivery hasn't arrived on time, please contact our Customer Success Team at hello@horecastore.ae or reach us via live chat. We'll check the status right away and ensure you get timely updates.",
+        answer: "If your delivery hasn't arrived on time, please contact our Customer Success Team at hello@horecastoreoman.com or reach us via live chat. We'll check the status right away and ensure you get timely updates.",
       },
       {
         question: "What happens if the product arrives damaged or incorrect?",
@@ -7660,7 +7660,7 @@ export const ContactUsFAQ = [
       },
       {
         question: "I'd like to speak to a manager. How can I raise a complaint?",
-        answer: "We're truly sorry to hear that your experience didn't meet expectations. You can raise a complaint by emailing hello@horecastore.ae with your order number and issue details. We'll escalate it immediately and ensure a senior person gets in touch to resolve things personally.",
+        answer: "We're truly sorry to hear that your experience didn't meet expectations. You can raise a complaint by emailing hello@horecastoreoman.com with your order number and issue details. We'll escalate it immediately and ensure a senior person gets in touch to resolve things personally.",
       },
     ],
   },
@@ -7689,7 +7689,7 @@ export const ContactUsFAQ = [
       },
       {
         question: "We're not allowed to use credit cards. How can I still place an order?",
-        answer: "No problem at all! Once your order is placed, you'll receive an invoice with our bank details. Simply share the cheque copy or bank transfer confirmation with us at sales@thehorecastore.com and our team will process your order right away.",
+        answer: "No problem at all! Once your order is placed, you'll receive an invoice with our bank details. Simply share the cheque copy or bank transfer confirmation with us at hello@horecastoreoman.com and our team will process your order right away.",
       },
       {
         question: "Are prices inclusive of tax?",
@@ -7714,7 +7714,7 @@ export const ContactUsFAQ = [
       },
       {
         question: "How do I know which item is returnable and what the return period is?",
-        answer: "Every product on TheHorecaStore.com clearly displays its return eligibility and return period on the product page and again during checkout. We believe in full transparency. Still unsure? Feel free to reach out to sales@thehorecastore.com anytime.",
+        answer: "Every product on TheHorecaStore.com clearly displays its return eligibility and return period on the product page and again during checkout. We believe in full transparency. Still unsure? Feel free to reach out to hello@horecastoreoman.com anytime.",
       },
       {
         question: "How do I request a return?",
@@ -7739,7 +7739,7 @@ export const ContactUsFAQ = [
     questions: [
       {
         question: "Do you design restaurants and offer turnkey solutions?",
-        answer: "Yes, we do. HorecaStore offers complete turnkey solutions for restaurants, hotels, cafés, and cloud kitchens. From kitchen layout design and equipment selection to procurement, installation, and after-sales support, our project team handles everything. For project consultations, reach out to sales@thehorecastore.com or contact us via live chat.",
+        answer: "Yes, we do. HorecaStore offers complete turnkey solutions for restaurants, hotels, cafés, and cloud kitchens. From kitchen layout design and equipment selection to procurement, installation, and after-sales support, our project team handles everything. For project consultations, reach out to hello@horecastoreoman.com or contact us via live chat.",
       },
       {
         question: "Do you provide installation?",
@@ -7755,11 +7755,11 @@ export const ContactUsFAQ = [
       },
       {
         question: "I couldn't find what I'm looking for. Can you help?",
-        answer: "Yes! We have product specialists — just send us your requirement or RFQ at sales@thehorecastore.com.",
+        answer: "Yes! We have product specialists — just send us your requirement or RFQ at hello@horecastoreoman.com.",
       },
       {
         question: "How do I contact customer support?",
-        answer: "Live chat, phone (866-4HORECA), or email us at sales@thehorecastore.com anytime. We're responsive even after working hours.",
+        answer: "Live chat, phone (+968 9979 4123), or email us at hello@horecastoreoman.com anytime. We're responsive even after working hours.",
       },
       {
         question: "I saw a product cheaper somewhere else. Do you match prices?",
@@ -7767,7 +7767,7 @@ export const ContactUsFAQ = [
       },
       {
         question: "Are there exclusive offers for Horeca clients?",
-        answer: "Yes — and they're made just for you. We offer special pricing, volume discounts, credit terms, and early access to new launches exclusively for hotels, restaurants, cafés, and catering businesses. Email us at sales@thehorecastore.com to get connected with your dedicated Virtual B2B account manager.",
+        answer: "Yes — and they're made just for you. We offer special pricing, volume discounts, credit terms, and early access to new launches exclusively for hotels, restaurants, cafés, and catering businesses. Email us at hello@horecastoreoman.com to get connected with your dedicated Virtual B2B account manager.",
       },
       {
         question: "Do you have a mobile app?",

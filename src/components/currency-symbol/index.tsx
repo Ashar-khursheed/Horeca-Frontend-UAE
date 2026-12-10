@@ -1,7 +1,5 @@
 "use client";
 
-import { DirhamSymbol } from "dirham/react";
-
 type DirhamWeight =
   | "thin"
   | "extralight"
@@ -31,10 +29,19 @@ export function CurrencySymbol({
   if (upper === "INR" || upper === "RS" || upper === "RS." || raw === "₹") {
     return <span aria-label="INR" style={{ marginRight: "3px" }}>₹</span>;
   }
-  if (!raw || upper === "AED") {
-    return <DirhamSymbol size={size} weight={weight} aria-label="AED" fontSize={fontsize || "25px"} style={{
-      marginRight:"3px"
-    }} />;
+  if (!raw || upper === "OMR" || upper === "AED" || raw === "د.إ" || raw === "ر.ع.") {
+    return (
+      <span
+        aria-label="OMR"
+        style={{
+          marginRight: "3px",
+          fontSize: fontsize || size,
+          fontWeight: weight === "bold" || weight === "black" || weight === "extrabold" ? 700 : 600,
+        }}
+      >
+        OMR
+      </span>
+    );
   }
   return <>{currency} </>;
 }

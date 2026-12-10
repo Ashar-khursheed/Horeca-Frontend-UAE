@@ -624,7 +624,7 @@ export default function PaymentSuccessPage() {
                           </div>
                           <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
                             <Truck size={11} className="text-[#186737]" />
-                            {itemShipping === 0 && sate?.name === "United Arab Emirates" ? (
+                            {itemShipping === 0 && (sate?.name ?? "").toLowerCase().includes("oman") ? (
                               <span className="text-[#186737] font-semibold">
                                 Free Delivery in {sate?.name}
                               </span>
@@ -882,7 +882,7 @@ export default function PaymentSuccessPage() {
                 <div className="grid grid-cols-1 gap-2">
                   {[
                     // { Icon: MessageCircle, label: "Live Chat", href: "/pages/contact-us" },
-                    { Icon: Phone, label: "Call Us", href: "tel:+18664467322" },
+                    { Icon: Phone, label: "Call Us", href: "tel:+96899794123" },
                   ].map(({ Icon, label, href }) => (
                     <Link
                       key={label}

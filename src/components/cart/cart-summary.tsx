@@ -40,8 +40,8 @@ export default function CartSummary({ cartItems }: { cartItems: CartItem[] }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const country = useAppSelector((s) => s.country);
   // Sourced from the `frontend/countries/...` API response in Redux (state.country.data.name) —
-  // VAT and the (lower) processing-fee rate only apply within the UAE.
-  const isUAEUser = country?.data?.name === "United Arab Emirates";
+  // VAT and the (lower) processing-fee rate only apply within Oman.
+  const isUAEUser = (country?.data?.name ?? "").toLowerCase().includes("oman");
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -81,7 +81,7 @@ export default function CartSummary({ cartItems }: { cartItems: CartItem[] }) {
   // Processing fee: 2.95% for UAE addresses, 3.95% for everywhere else
   const PAYMENT_PROCESSING_FEE_RATE = isUAEUser ? 2.95 : 3.95;
   const paymentProcessingFee = (taxable * PAYMENT_PROCESSING_FEE_RATE) / 100;
-  const ratePercent = isUAEUser ? UAE_VAT_RATE * 100 : 0; // VAT applies only within the UAE
+  const ratePercent = isUAEUser ? UAE_VAT_RATE * 100 : 0; // VAT applies only within Oman
   const taxRate = ratePercent / 100;
   // VAT calculated on subtotal (after discount) + processing fee + shipping
   const amountBeforeVAT = taxable + paymentProcessingFee + shippingTotal;

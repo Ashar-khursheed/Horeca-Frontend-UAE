@@ -142,7 +142,7 @@ export default function CartItemRow({
 
         {/* Shipping */}
         <div className="mt-2 flex items-center gap-1.5 flex-wrap">
-          {country?.data?.name === "United Arab Emirates" && (
+          {(country?.data?.name ?? "").toLowerCase().includes("oman") && (
             <div className="flex items-center gap-1 text-xs text-gray-500">
               <Truck size={12} className="text-[#186737]" />
               <span className="font-semibold text-gray-700">
@@ -153,12 +153,12 @@ export default function CartItemRow({
               </span>
             </div>
           )}
-          {country?.data?.name === "United Arab Emirates" && (
+          {(country?.data?.name ?? "").toLowerCase().includes("oman") && (
             <span className="text-gray-300">·</span>
           )}
           <div className="flex items-center gap-1 text-xs text-gray-500">
             <Calendar size={11} className="text-[#186737]" />
-            <span>Ship by {item.shipBy}</span>
+            <span>Delivery Time: 5 to 7 working days</span>
           </div>
         </div>
 

@@ -12,7 +12,7 @@ export const BLOG_SEO = {
   canonical_url: `${SITE_URL}/blog`,
 };
 
-// Built from SITE_URL so the UAE build no longer describes the US site; the
+// Built from SITE_URL so Oman build no longer describes the US site; the
 // Organization/WebSite nodes are shared with the homepage schema.
 const ORG_NODES = HOME_SCHEMA["@graph"].filter((n) =>
   ["Organization", "WebSite"].includes(String(n["@type"])),

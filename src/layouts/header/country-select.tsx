@@ -16,7 +16,7 @@ export type HeaderCountry = {
   icon: string | null;
 };
 
-const PINNED_COUNTRY = "United Arab Emirates";
+const PINNED_COUNTRY = "Oman";
 
 function sortCountries(list: HeaderCountry[]) {
   const pinned = list.filter((c) => c.name === PINNED_COUNTRY);

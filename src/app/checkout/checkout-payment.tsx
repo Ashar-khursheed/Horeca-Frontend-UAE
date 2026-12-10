@@ -27,15 +27,15 @@ export interface CheckoutPaymentProps {
   onHandleReady?: (handle: CheckoutPaymentHandle) => void;
   /** UAE: CCAvenue, Stripe, COD. Outside UAE: Stripe only. */
   isUae?: boolean;
-  /** Order total — COD is blocked at AED 3,000 and above. */
+  /** Order total — COD is blocked at OMR 300 and above. */
   orderTotal?: number;
 }
 
-const COD_MAX_AED = 3000;
+const COD_MAX_AED = 300;
 
 export default function CheckoutPayment({
   onHandleReady,
-  isUae = process.env.NEXT_PUBLIC_REGION === "UAE",
+  isUae = process.env.NEXT_PUBLIC_REGION === "OMAN",
   orderTotal = 0,
 }: CheckoutPaymentProps) {
   const [selected, setSelected] = useState<PaymentMethod>(
@@ -133,7 +133,7 @@ export default function CheckoutPayment({
             title="Cash On Delivery"
             subtitle={
               codBlocked
-                ? "Not available for orders of AED 3,000 or more"
+                ? "Not available for orders of OMR 300 or more"
                 : "Pay in cash when your order is delivered"
             }
             icon={<Banknote size={20} />}
@@ -152,7 +152,7 @@ export default function CheckoutPayment({
         )}
         {codBlocked && (
           <p className="pb-4 text-xs text-red-500">
-            Cash on Delivery is not available because your order is AED 3,000 or
+            Cash on Delivery is not available because your order is OMR 300 or
             more. Please pay by card.
           </p>
         )}
@@ -263,7 +263,7 @@ function CardBadge({
 }
 
 export function CheckoutPaymentSkeleton({
-  isUae = process.env.NEXT_PUBLIC_REGION === "UAE",
+  isUae = process.env.NEXT_PUBLIC_REGION === "OMAN",
 }: {
   isUae?: boolean;
 }) {

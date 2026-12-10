@@ -29,7 +29,7 @@ import * as Yup from "yup";
 const CREDIT_TERMS = ["Net 60", "Net 45", "Net 30", "Net 15", "Advance"];
 const WEBSITE_MARKETS = [
   "United States",
-  "United Arab Emirates",
+  "Oman",
   "Saudi Arabia",
 ];
 const CONTACT_TYPES = [

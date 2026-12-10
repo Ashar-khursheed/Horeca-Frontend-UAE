@@ -134,7 +134,7 @@
 //   const currency =
 //     filtersData?.filters?.priceRange?.currency?.symbol ??
 //     filtersData?.price_range?.symbol ??
-//     "AED";
+//     "OMR";
 
 //   useEffect(() => {
 //     const handler = setTimeout(() => {

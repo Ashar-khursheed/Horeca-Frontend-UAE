@@ -36,7 +36,7 @@ import { fetchCounts } from "@/store/slices/customer-counts/customerCountsSlice"
 import { CurrencySymbol } from "../currency-symbol";
 import { SITE_URL } from "@/utils/site-url";
 
-const WHATSAPP_PHONE = "971800467322";
+const WHATSAPP_PHONE = "96892550903";
 
 const openWhatsAppProduct = (productName: string, productHref: string, qty: number) => {
   const fullLink = `${SITE_URL}${productHref.startsWith("/") ? productHref : `/${productHref}`}`;
@@ -201,9 +201,9 @@ type CurrencyField =
   | { name?: string; symbol?: string; display_title?: string }
   | undefined;
 const resolveCurrencySymbol = (c: CurrencyField): string => {
-  if (!c) return "AED";
+  if (!c) return "OMR";
   if (typeof c === "string") return c;
-  return c.symbol ?? c.name ?? "AED";
+  return c.symbol ?? c.name ?? "OMR";
 };
 
 interface ProductCardProps {
@@ -718,7 +718,7 @@ export const ProductCard = ({
         )} */}
 
         {/* Shipping row */}
-        {country?.data?.name === "United Arab Emirates" && (
+        {(country?.data?.name ?? "").toLowerCase().includes("oman") && (
           <p className="mt- text-[12.5px] font-semibold text-[#4B5563] hidden md:flex items-center gap-1">
             <Truck size={13} className="text-[#186737] flex-shrink-0" />
             {/* Shipping charges apply */}
@@ -730,15 +730,8 @@ export const ProductCard = ({
           Shipping Fee
         </p>
 
-        {/* Ships in X Days */}
-        <p className="mt-1 text-[12.5px] text-[#4B5563]">
-          {deliveryDays ? (
-            <span className="font-bold text-gray-900">
-           Delivery with in {deliveryDays}
-            </span>
-          ) : (
-            <span className="font-semibold">Now Shipping Faster</span>
-          )}
+        <p className="mt-1 text-[12.5px] font-semibold text-gray-900">
+          Delivery Time: 5 to 7 working days
         </p>
 
         {/* ── PRICE — mt-auto pushes to bottom ─────────────────────── */}
@@ -768,7 +761,7 @@ export const ProductCard = ({
                   >
                     {typeof product?.currency === "object"
                       ? <> <CurrencySymbol currency={product.currency?.symbol} weight="bold" fontsize={"20px"} /></>
-                      : <><CurrencySymbol currency={product?.currency || "AED"} weight="bold" fontsize={"20px"} /></>}
+                      : <><CurrencySymbol currency={product?.currency || "OMR"} weight="bold" fontsize={"20px"} /></>}
                     {priceInt}
                   </b>
                   <span
@@ -791,7 +784,7 @@ export const ProductCard = ({
                   WAS{" "}
                   {typeof product?.currency === "object"
                     ? <> <CurrencySymbol currency={product.currency?.symbol} weight="bold" fontsize={"14px"} /></>
-                    : <><CurrencySymbol currency={product?.currency || "AED"} weight="bold" fontsize={"14px"} /></>}{" "}
+                    : <><CurrencySymbol currency={product?.currency || "OMR"} weight="bold" fontsize={"14px"} /></>}{" "}
                   {fmtPrice(originalPrice)}
                 </p>
               ) : null}
@@ -799,8 +792,8 @@ export const ProductCard = ({
                 <p className="text-[#6B7280] font-semibold text-[13px] line-through mt-1">
                   WAS{" "}
                   {typeof product?.currency === "object"
-                    ? product.currency?.symbol || "AED"
-                    : product?.currency || "AED"}{" "}
+                    ? product.currency?.symbol || "OMR"
+                    : product?.currency || "OMR"}{" "}
                   {fmtPrice(originalPrice)}
                 </p>
               ) : null} */}

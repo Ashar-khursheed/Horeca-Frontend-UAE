@@ -129,7 +129,7 @@ export async function POST(request: Request) {
   const requestedAt = new Intl.DateTimeFormat("en-AE", {
     dateStyle: "medium",
     timeStyle: "short",
-    timeZone: "Asia/Dubai",
+    timeZone: "Asia/Muscat",
   }).format(new Date());
 
   const email = await sendCallEmail({

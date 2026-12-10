@@ -99,7 +99,7 @@ const SOCIAL_LINKS = [
         </svg>
       </>
     ),
-    href: "https://www.facebook.com/horecastore.ae",
+    href: "https://www.facebook.com/horecastore.om",
     label: "Facebook",
   },
   // { icon: Twitter, href: "https://twitter.com", label: "Twitter" },
@@ -135,7 +135,7 @@ const SOCIAL_LINKS = [
         </svg>
       </>
     ),
-    href: "https://www.instagram.com/horecastore.ae",
+    href: "https://www.instagram.com/horecastore.om",
     label: "Instagram",
   },
   {
@@ -352,7 +352,7 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
               </div>
               <div className="md:flex hidden flex-row flex-wrap items-center justify-center gap-4">
                 <a
-                  href="tel:+97142245818"
+                  href="tel:+96899794123"
                   className="flex items-center gap-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-black px-5 py-3 rounded-[7px] transition-all duration-200"
                 >
                   <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
@@ -363,12 +363,12 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
                       Call Us
                     </p>
                     <p className="text-black font-semibold text-base">
-                      +971 4 224 5818
+                      +968 9979 4123
                     </p>
                   </div>
                 </a>
                 <a
-                  href="https://wa.me/971555915143"
+                  href="https://wa.me/96892550903"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-black px-5 py-3 rounded-[7px] transition-all duration-200"
@@ -388,12 +388,12 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
                       WhatsApp
                     </p>
                     <p className="text-black font-semibold text-base">
-                      +971 55 591 5143
+                      +968 9255 0903
                     </p>
                   </div>
                 </a>
                 <a
-                  href="mailto:hello@horecastore.ae"
+                  href="mailto:hello@horecastoreoman.com"
                   className="flex items-center gap-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-white px-5 py-3 rounded-[7px] transition-all duration-200"
                 >
                   <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
@@ -404,7 +404,7 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
                       Email Support
                     </p>
                     <p className="text-black font-semibold text-base">
-                      hello@horecastore.ae
+                      hello@horecastoreoman.com
                     </p>
                   </div>
                 </a>
@@ -413,7 +413,7 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
               <div className="block md:hidden ">
                 {/* Mobile CTA Buttons */}
                 <a
-                  href="tel:+18664467322"
+                  href="tel:+96899794123"
                   className="bg-[#186737] relative top-2.5 p-2.5 text-white 2xl:px-4 px-2.5 2xl:py-3 py-1.5 rounded  2xl:text-[14px] text-[12px] "
                 >
                   Talk to Our Expert Now
@@ -579,10 +579,10 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
                       Phone
                     </p>
                     <a
-                      href="tel:+18664467322"
+                      href="tel:+96899794123"
                       className="text-[13px] text-gray-700 hover:text-[#186737] transition-colors font-medium"
                     >
-                      800-467-322
+                      +968 9979 4123
                     </a>
                   </div>
                 </li>
@@ -595,10 +595,10 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
                       Email
                     </p>
                     <a
-                      href="mailto:hello@horecastore.ae"
+                      href="mailto:hello@horecastoreoman.com"
                       className="text-[13px] text-gray-700 hover:text-[#186737] transition-colors font-medium"
                     >
-                      hello@horecastore.ae
+                      hello@horecastoreoman.com
                     </a>
                   </div>
                 </li>
@@ -611,13 +611,7 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
                       Address
                     </p>
                     <p className="text-[13px] text-gray-700 leading-relaxed">
-                            FAB Compound, Building 5 - Warehouse Unit 9 A
-                      <span className="block">
-          
- Dubai Investment Park First - Dubai - United Arab Emirates
-
-
-                      </span>
+                      Shatti Al Qurum, Muscat, Sultanate of Oman.
                     </p>
                   </div>
                 </li>

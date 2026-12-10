@@ -70,9 +70,9 @@ function toNum(value: number | string | undefined): number | undefined {
 function resolveCurrencySymbol(
   currency: string | { name?: string; symbol?: string; title?: string } | undefined,
 ): string {
-  if (!currency) return "AED";
+  if (!currency) return "OMR";
   if (typeof currency === "string") return currency;
-  return currency.symbol ?? currency.title ?? currency.name ?? "AED";
+  return currency.symbol ?? currency.title ?? currency.name ?? "OMR";
 }
 
 function livePrices(product: Record<string, any>) {
