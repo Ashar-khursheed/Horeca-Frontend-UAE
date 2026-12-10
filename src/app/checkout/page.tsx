@@ -49,21 +49,15 @@ import {
   CCAVENUE_PROCESSED_KEY,
   clearCCAvenueCheckout,
   decodeCCAvenueResponse,
-  initiateCCAvenuePayment,
-  persistCCAvenueDeliveryOptions,
   readCCAvenueCartBackup,
   readCCAvenueDeliveryOptions,
 } from "./payments/ccavenue";
-import { placeCodOrder } from "./payments/cod";
 import { chargeStripe } from "./payments/stripe";
 import {
   clearTourasCheckout,
-  initiateTourasPayment,
   isTourasReturn,
-  persistTourasCheckout,
   readTourasCartBackup,
   readTourasCheckout,
-  redirectToTouras,
   resolveTourasReturn,
   TOURAS_PROCESSED_KEY,
 } from "./payments/touras";
@@ -775,45 +769,6 @@ export default function CheckoutPage() {
         dispatch,
       );
 
-      if (method === "ccavenue") {
-        setOrderStep("payment");
-        persistCCAvenueDeliveryOptions(
-          {
-            liftGate,
-            residential,
-            insideDelivery,
-            ratePercent,
-            paymentProcessingFee,
-          },
-          rawProducts,
-        );
-        persistPaymentAuthBackup();
-        const paymentUrl = await initiateCCAvenuePayment({
-          amount: grandTotal,
-          currency: currencySymbolICON,
-        });
-        window.location.href = paymentUrl;
-        return;
-      }
-
-      if (method === "touras") {
-        setOrderStep("payment");
-        persistTourasCheckout(
-          {
-            liftGate,
-            residential,
-            insideDelivery,
-            ratePercent,
-            paymentProcessingFee,
-          },
-          rawProducts,
-        );
-        persistPaymentAuthBackup();
-        const tourasData = await initiateTourasPayment(grandTotal);
-        redirectToTouras(tourasData);
-        return;
-      }
-
       if (method === "stripe") {
         setOrderStep("payment");
         const stripe = payment.getStripe();
@@ -848,17 +803,6 @@ export default function CheckoutPage() {
         finishSuccessfulOrder(orderId);
         return;
       }
-
-      const orderId = await placeCodOrder({
-        rawProducts,
-        liftGate,
-        residential,
-        insideDelivery,
-        ratePercent,
-        paymentProcessingFee,
-        onStep: setOrderStep,
-      });
-      finishSuccessfulOrder(orderId);
     } catch (err: any) {
       setOrderStep("idle");
       setIsPlacingOrder(false);
