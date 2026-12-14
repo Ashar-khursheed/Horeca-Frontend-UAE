@@ -65,7 +65,7 @@ export const Home = ({
 
       {/* Pure server HTML — no interactivity needed */}
       <SEOMainContent
-        categorySlug="Restaurant Supply Store in Oman for Commercial Kitchen Equipment & Supplies"
+        categorySlug="Restaurant Supply Store in the UAE for Commercial Kitchen Equipment & Supplies"
         APIDATA={{
           title:
             "Shop Professional Restaurant Equipment, Foodservice Supplies, and Refrigeration Solutions",
@@ -104,7 +104,7 @@ export const Home = ({
       <div className="md:block hidden">
         <HomeBlogsSection />
       </div>
-      {/* <WhatsAppFloat /> */}
+      <WhatsAppFloat />
     </>
   );
 };

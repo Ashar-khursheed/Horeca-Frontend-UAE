@@ -38,7 +38,6 @@ interface CustomScriptsResponse {
 }
 
 export const metadata = {
-  metadataBase: new URL("https://horecastoreoman.com"),
   verification: {
     google: "i5Slm2IXBKQSZSie_4ILsRhWAc_6JkL3oK54tUM76K8",
   },
@@ -60,7 +59,7 @@ export default async function RootLayout({
   const countryCode =
     reqHeaders.get("x-country-code") ??
     cookieStore.get("hc_cc")?.value ??
-    "OM";
+    "US";
 
   // ── Redirect lookup ────────────────────────────────────────────────────────
   // Skip app feature routes — their paths embed per-session/dynamic tokens
@@ -146,7 +145,7 @@ export default async function RootLayout({
               <CountryDetector />
               <GlobalPrefetch />
               {children}
-              {/* <WhatsAppFloat /> */}
+              <WhatsAppFloat />
             </GlobalLayout>
           </NextIntlClientProvider>
         </PostHogProvider>
