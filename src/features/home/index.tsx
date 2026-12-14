@@ -104,7 +104,7 @@ export const Home = ({
       <div className="md:block hidden">
         <HomeBlogsSection />
       </div>
-      {/* <WhatsAppFloat /> */}
+      <WhatsAppFloat />
     </>
   );
 };

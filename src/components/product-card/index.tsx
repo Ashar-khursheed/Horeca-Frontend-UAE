@@ -561,7 +561,7 @@ export const ProductCard = ({
             }
           />
         </button>
-        {/* <button
+        <button
           type="button"
           onClick={(e) => {
             e.preventDefault();
@@ -612,7 +612,7 @@ export const ProductCard = ({
               </linearGradient>
             </defs>
           </svg>
-        </button> */}
+        </button>
 
         {/* Product images */}
         <Link href={productLink}>
