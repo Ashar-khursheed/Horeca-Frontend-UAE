@@ -36,6 +36,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { usePhoneValidation } from "@/hooks/usePhoneValidation";
 import { cacheDefaultAddress } from "../login/page";
+import { goToAppAuthRedirect, isAppAuthRedirect } from "@/utils/app-auth-redirect";
 
 const isUS = process.env.NEXT_PUBLIC_REGION === "US";
 
@@ -267,6 +268,10 @@ function RegisterPageInner() {
       }
 
       const redirect = searchParams.get("redirect") ?? "/";
+      if (isAppAuthRedirect(redirect)) {
+        goToAppAuthRedirect(redirect, { token: res.token, user: profileRes.customer });
+        return;
+      }
       router.push(redirect);
       router.refresh();
     } catch {

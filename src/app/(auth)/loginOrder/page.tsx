@@ -15,6 +15,7 @@ import { syncGuestCartAfterLogin } from "@/utils/syncGuestCart";
 import { syncGuestWishlistAfterLogin } from "@/utils/syncGuestWishlist";
 import { guestCheckoutSchema, loginSchema } from "@/validation/schema";
 import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
+import { goToAppAuthRedirect, isAppAuthRedirect } from "@/utils/app-auth-redirect";
 import { useFormik } from "formik";
 import {
   Eye,
@@ -207,6 +208,10 @@ function LoginPanel() {
       cacheDefaultAddress().catch(err => console.error("Cache address error:", err));
 
       const redirect = searchParams.get("redirect") ?? `/cart/${getCartId()}`;
+      if (isAppAuthRedirect(redirect)) {
+        goToAppAuthRedirect(redirect, { token: res.token, user: res.user });
+        return;
+      }
       window.location.href = redirect;
     } catch {
       setApiError("Google login failed. Please try again.");

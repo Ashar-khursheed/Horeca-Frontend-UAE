@@ -29,6 +29,7 @@ import { makeApiRequest, setAuthToken } from "@/apis/axios-instance";
 import { setProfile } from "@/store/slices/my-profile/profileSlice";
 import type { CustomerProfile } from "@/store/slices/my-profile/profileSlice";
 import { apiUrls } from "@/apis/api-endpoint";
+import { goToAppAuthRedirect, isAppAuthRedirect } from "@/utils/app-auth-redirect";
 import { fetchCounts } from "@/store/slices/customer-counts/customerCountsSlice";
 import {
   setDefaultAddressCache,
@@ -172,7 +173,11 @@ function LoginPageInner() {
       if (syncPromises.length > 0) {
         Promise.all(syncPromises).catch(err => console.error("Sync error:", err));
       }
- const redirect = searchParams.get("redirect") ?? (isVendor ? "/partner/dashboard" : "/");
+      const redirect = searchParams.get("redirect") ?? (isVendor ? "/partner/dashboard" : "/");
+      if (isAppAuthRedirect(redirect)) {
+        goToAppAuthRedirect(redirect, { token: res.token, user: res.user });
+        return;
+      }
       window.location.href = redirect;
       cacheDefaultAddress().catch(err => console.error("Cache address error:", err));
     } catch {

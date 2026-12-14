@@ -146,7 +146,7 @@ export default async function RootLayout({
               <CountryDetector />
               <GlobalPrefetch />
               {children}
-              <WhatsAppFloat />
+              {/* <WhatsAppFloat /> */}
             </GlobalLayout>
           </NextIntlClientProvider>
         </PostHogProvider>
