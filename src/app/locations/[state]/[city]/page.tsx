@@ -33,6 +33,16 @@ interface HorecaPageTranslation {
   popular_tag_details: { popularTags: string; popularSlug: string }[] | null;
 }
 
+interface HorecaPageSeoUrl {
+  title_tag?: string | null;
+  meta_title?: string | null;
+  meta_description?: string | null;
+  og_title?: string | null;
+  og_description?: string | null;
+  og_image_url?: string | null;
+  translations?: HorecaPageTranslation[];
+}
+
 interface HorecaPageApiData {
   id: number;
   name: string;
@@ -52,9 +62,7 @@ interface HorecaPageApiData {
     order: number;
     products: HorecaPageProduct[];
   }[];
-  seo_url: {
-    translations: HorecaPageTranslation[];
-  } | null;
+  seo_url: HorecaPageSeoUrl | null;
 }
 
 interface HorecaPageResponse {
@@ -111,37 +119,93 @@ function mapApiResponse(d: HorecaPageApiData): LocationPageData {
 
 // ── Metadata ──────────────────────────────────────────────────────────────────
 
+const LOCATION_SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.horecastore.ae"
+).replace(/\/$/, "");
+
+function cleanSeoString(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const cleaned = value
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned || /^(undefined|null|none|n\/a)$/i.test(cleaned)) {
+    return undefined;
+  }
+  return cleaned;
+}
+
+function formatSlugLabel(slug: string): string {
+  return decodeURIComponent(slug)
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { state, city } = await params;
   const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
   const countryCode =
-    reqHeaders.get("x-country-code") ?? cookieStore.get("hc_cc")?.value ?? "US";
+    reqHeaders.get("x-country-code") ?? cookieStore.get("hc_cc")?.value ?? "AE";
   const res = await makeApiCallSSR<HorecaPageResponse>(
     apiUrls.HORECA_PAGE_BY_SLUG(state, city),
     {},
     { revalidate: revalidate, countryCode },
   );
 
-  if (!res?.success || !res?.data) return { title: "Page Not Found" };
+  if (!res?.success || !res?.data || !res.data.is_active) notFound();
 
-  const trans = res.data.seo_url?.translations?.[0];
-  const title = trans?.title_tag ?? trans?.meta_title ?? res.data.name;
-  const description = trans?.meta_description ?? undefined;
+  const seo = res.data.seo_url;
+  const trans = seo?.translations?.[0];
+  const stateLabel = formatSlugLabel(state);
+  const cityLabel = formatSlugLabel(city);
+  const pageName = cleanSeoString(res.data.name);
+
+  const title =
+    cleanSeoString(trans?.meta_title) ??
+    cleanSeoString(trans?.title_tag) ??
+    cleanSeoString(seo?.meta_title) ??
+    cleanSeoString(seo?.title_tag) ??
+    (pageName ? `${pageName} | HorecaStore UAE` : `${cityLabel} in ${stateLabel} | HorecaStore UAE`);
+
+  const description =
+    cleanSeoString(trans?.meta_description) ??
+    cleanSeoString(seo?.meta_description) ??
+    cleanSeoString(res.data.description) ??
+    `Shop commercial ${cityLabel.toLowerCase()} in ${stateLabel}, UAE at HorecaStore. Wholesale restaurant equipment, kitchen supplies, and fast UAE delivery.`;
+
+  const ogTitle =
+    cleanSeoString(trans?.og_title) ??
+    cleanSeoString(seo?.og_title) ??
+    title;
+
+  const ogDescription =
+    cleanSeoString(trans?.og_description) ??
+    cleanSeoString(seo?.og_description) ??
+    description;
+
+  const ogImage =
+    cleanSeoString(trans?.og_image_url) ??
+    cleanSeoString(seo?.og_image_url) ??
+    cleanSeoString(res.data.banner_url);
+
+  const canonicalUrl = `${LOCATION_SITE_URL}/locations/${state.toLowerCase()}/${city.toLowerCase()}`;
 
   return {
     title,
     description,
     robots: { index: true, follow: true },
     alternates: {
-      canonical: `https://www.thehorecastore.com/locations/${state}/${city}`,
+      canonical: canonicalUrl,
     },
     openGraph: {
-      title: trans?.og_title ?? title ?? undefined,
-      description: trans?.og_description ?? description,
-      url: `https://www.thehorecastore.com/locations/${state}/${city}`,
+      title: ogTitle,
+      description: ogDescription,
+      url: canonicalUrl,
       type: "website",
-      images: res.data.banner_url
-        ? [{ url: res.data.banner_url, alt: res.data.name }]
+      images: ogImage
+        ? [{ url: ogImage, alt: pageName ?? title }]
         : undefined,
     },
   };
@@ -153,13 +217,13 @@ export default async function LocationCityPage({ params }: PageProps) {
   const { state, city } = await params;
   const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
   const countryCode =
-    reqHeaders.get("x-country-code") ?? cookieStore.get("hc_cc")?.value ?? "US";
+    reqHeaders.get("x-country-code") ?? cookieStore.get("hc_cc")?.value ?? "AE";
   const res = await makeApiCallSSR<HorecaPageResponse>(
     apiUrls.HORECA_PAGE_BY_SLUG(state, city),
     {},
     { revalidate: revalidate, countryCode },
   );
-console.log("LocationCityPage res:", res);
+
   if (!res?.success || !res?.data || !res.data.is_active) notFound();
 
   return <LocationPageClient data={mapApiResponse(res.data)} state={state} city={city} />;

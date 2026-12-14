@@ -219,7 +219,11 @@ function DropdownPanel({
                   {grandChildren.map((grandChild, index) => (
                     <Link
                       key={grandChild.id}
-                      href={`/${category.slug}/${grandChild.slug}?parent=${activeChild?.slug}`}
+                      href={
+                        activeChild?.slug
+                          ? `/${category.slug}/${grandChild.slug}?parent=${activeChild.slug}`
+                          : `/${category.slug}/${grandChild.slug}`
+                      }
                       onClick={onClose}
                       className="
                         group flex flex-col items-center text-center
@@ -238,6 +242,8 @@ function DropdownPanel({
                             <img
                               src={grandChild.image_url}
                               alt={getName(grandChild.name, locale)}
+                              width={120}
+                              height={120}
                               className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300 ease-out"
                               loading="lazy"
                               onError={(e) => {

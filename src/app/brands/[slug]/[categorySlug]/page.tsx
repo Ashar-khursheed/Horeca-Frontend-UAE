@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { makeApiCallSSR } from "@/apis/ssr-fetch";
 import { apiUrls } from "@/apis/api-endpoint";
 import { productDetailRevalidate } from "@/utils";
-import { SITE_URL } from "@/utils/site-url";
+import { buildSelfCanonicalUrl } from "@/utils/site-url";
 import BrandDetailFeature, {
   type BrandDetailResponse,
   type BrandCategoryProductsResponse,
@@ -24,13 +24,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     makeApiCallSSR<BrandCategoryProductsResponse>(apiUrls.BRAND_CATEGORY_PRODUCTS(slug, categorySlug), {}, { revalidate: productDetailRevalidate, countryCode }),
   ]);
 
+  if (!brandData?.success || !brandData?.data) notFound();
+
   const brandName = brandData?.data?.name?.en ?? slug;
   const catName = brandData?.data?.categories?.find((c) => c.url === categorySlug)?.name?.en ?? categorySlug;
 
   return {
     title: `${catName} - ${brandName}`,
     alternates: {
-      canonical: `${SITE_URL}/brands/${slug}/${categorySlug}`,
+      canonical: buildSelfCanonicalUrl("brands", slug, categorySlug),
     },
      robots: {index: true, follow: true} ,
   };

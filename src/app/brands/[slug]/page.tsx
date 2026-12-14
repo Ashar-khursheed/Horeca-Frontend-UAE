@@ -6,7 +6,7 @@ import { apiUrls } from "@/apis/api-endpoint";
 import { productDetailRevalidate } from "@/utils";
 import BrandDetailFeature, { type BrandDetailResponse } from "@/features/brand-detail";
 import ProductJsonLd from "@/features/product-detail/json-ld-schema";
-import { SITE_URL } from "@/utils/site-url";
+import { buildSelfCanonicalUrl } from "@/utils/site-url";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -38,15 +38,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const bannerImg = safe(seo?.banner_image_url?.en);
   const bannerAlt = safe(seo?.banner_image_alt_text?.en);
 
+  const canonicalUrl = buildSelfCanonicalUrl("brands", slug);
+
   return {
     title:       titleTag ?? metaTitle ?? brand?.name?.en ?? slug,
     description: metaDesc ?? undefined,
     robots: { index: true, follow: true },
-    alternates: { canonical: `${SITE_URL}/brands/${slug}` },
+    alternates: { canonical: canonicalUrl },
     openGraph: {
       title:       ogTitle ?? undefined,
       description: ogDesc  ?? undefined,
-      url:  `${SITE_URL}/brands/${slug}`,
+      url:  canonicalUrl,
       type: "website",
       images: bannerImg ? [{ url: bannerImg, alt: bannerAlt ?? "" }] : undefined,
     },

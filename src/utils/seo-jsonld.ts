@@ -1,24 +1,124 @@
 import { SITE_URL } from "@/utils/site-url";
 
-/** Plain-text excerpt of HTML, cut on a word boundary. Used as a meta description fallback. */
-export function plainTextExcerpt(html: unknown, maxLength = 155): string {
-  if (typeof html !== "string" || !html) return "";
-  const text = html
+const IGNORED_RICH_TEXT_KEYS = new Set([
+  "id",
+  "key",
+  "type",
+  "tag",
+  "level",
+  "style",
+  "styles",
+  "class",
+  "className",
+  "src",
+  "url",
+  "href",
+  "alt",
+  "image",
+  "thumbnail",
+  "format",
+  "alignment",
+  "align",
+  "order",
+  "version",
+  "time",
+]);
+
+function extractRichText(input: unknown, depth = 0): string {
+  if (input == null || depth > 12) return "";
+
+  if (typeof input === "string") {
+    const trimmed = input.trim();
+    if (!trimmed || /^(undefined|null)$/i.test(trimmed)) return "";
+    if (
+      (trimmed.startsWith("[") && trimmed.endsWith("]")) ||
+      (trimmed.startsWith("{") && trimmed.endsWith("}"))
+    ) {
+      try {
+        const parsed: unknown = JSON.parse(trimmed);
+        if (parsed && typeof parsed === "object") {
+          return extractRichText(parsed, depth + 1);
+        }
+      } catch {
+        // Not valid JSON — treat as regular text/HTML below.
+      }
+    }
+    return trimmed;
+  }
+
+  if (Array.isArray(input)) {
+    return input
+      .map((item) => extractRichText(item, depth + 1))
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  if (typeof input === "object") {
+    const obj = input as Record<string, unknown>;
+    const parts: string[] = [];
+    const priorityKeys = [
+      "value",
+      "text",
+      "content",
+      "html",
+      "description",
+      "blocks",
+      "children",
+      "data",
+      "items",
+      "paragraph",
+    ];
+    let matchedPriority = false;
+    for (const key of priorityKeys) {
+      if (key in obj && obj[key] != null) {
+        matchedPriority = true;
+        const extracted = extractRichText(obj[key], depth + 1);
+        if (extracted) parts.push(extracted);
+      }
+    }
+    if (!matchedPriority) {
+      for (const [key, val] of Object.entries(obj)) {
+        if (IGNORED_RICH_TEXT_KEYS.has(key) || val == null) continue;
+        if (typeof val === "string" || typeof val === "object") {
+          const extracted = extractRichText(val, depth + 1);
+          if (extracted) parts.push(extracted);
+        }
+      }
+    }
+    return parts.join(" ");
+  }
+
+  return "";
+}
+
+/** Plain-text excerpt of HTML or serialized rich-text JSON, cut on a word boundary (<= maxLength). */
+export function plainTextExcerpt(input: unknown, maxLength = 158): string {
+  const raw = extractRichText(input);
+  if (!raw) return "";
+  const text = raw
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&#39;|&rsquo;/g, "'")
-    .replace(/&quot;|&ldquo;|&rdquo;/g, '"')
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&#39;|&rsquo;|&lsquo;|&apos;/gi, "'")
+    .replace(/&quot;|&ldquo;|&rdquo;/gi, '"')
+    .replace(/&ndash;|&mdash;/gi, "-")
+    .replace(/&hellip;/gi, "...")
+    .replace(/&#x?[0-9a-f]+;/gi, " ")
     .replace(/&[a-z]+;/gi, " ")
     // Some CMS text has lost characters (usually dashes) as U+FFFD.
-    .replace(/\s*�\s*/g, " - ")
+    .replace(/\s*\uFFFD\s*/g, " - ")
     .replace(/\s+/g, " ")
     .trim();
+  if (!text || /^(undefined|null)$/i.test(text)) return "";
   if (text.length <= maxLength) return text;
-  const cut = text.slice(0, maxLength);
+  const limit = Math.max(1, maxLength - 1);
+  const cut = text.slice(0, limit);
   const lastSpace = cut.lastIndexOf(" ");
-  return `${(lastSpace > 80 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.-]+$/, "")}…`;
+  const base = (
+    lastSpace > Math.floor(limit * 0.5) ? cut.slice(0, lastSpace) : cut
+  ).replace(/[\s,;:.-]+$/, "");
+  return `${base}…`;
 }
 
 /** Collapses doubled whitespace and dangling separators left by empty template variables. */

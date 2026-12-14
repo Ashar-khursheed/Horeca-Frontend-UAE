@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { makeApiCallSSR } from "@/apis/ssr-fetch";
 import { PolicyPageContent } from "./content";
+import { buildSelfCanonicalUrl } from "@/utils/site-url";
 import { revalidate } from "@/utils";
 
 // ─── Shared types (imported by content.tsx) ───────────────────────────────────
@@ -149,9 +150,7 @@ export async function generateMetadata({
     { revalidate: revalidate }
   );
 
-  if (!res?.success || !res.data) {
-    return { title: "Policy | HorecaStore" };
-  }
+  if (!res?.success || !res.data) notFound();
 
   const { title, seo_url } = res.data;
 
@@ -182,7 +181,7 @@ export async function generateMetadata({
       ...(ogImage ? { images: [ogImage] } : {}),
     },
     alternates: {
-      canonical: `/pages/${slug}`,
+      canonical: buildSelfCanonicalUrl("pages", slug),
     },
   };
 }

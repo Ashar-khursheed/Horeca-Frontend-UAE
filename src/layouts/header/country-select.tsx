@@ -34,6 +34,8 @@ function CountryFlag({ icon, name }: { icon?: string | null; name: string }) {
     <img
       src={icon}
       alt={name}
+      width={16}
+      height={12}
       className="h-3 w-4 rounded-[2px] object-cover shrink-0"
     />
   );

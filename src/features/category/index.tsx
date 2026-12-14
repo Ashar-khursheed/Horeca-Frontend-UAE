@@ -57,6 +57,9 @@ function CategoryCard({
           <img
             src={category.image_url}
             alt={displayName}
+            width={250}
+            height={250}
+            loading="lazy"
             className="w-full md:h-[250px] h-[106px] md:h-full object-contain"
           />
         ) : (
@@ -239,7 +242,9 @@ export default function CategoriesPage({
                       // linked category's name so the image and its link
                       // have accessible text.
                       alt={img.alt || labelFromSlug(img.url?.split("?")[0].split("/").filter(Boolean).pop() ?? "")}
-                      className="rounded-[7px]"
+                      width={600}
+                      height={400}
+                      className="w-full h-auto rounded-[7px]"
                       loading="lazy"
                     />
                   </Link>
@@ -376,7 +381,9 @@ export default function CategoriesPage({
                   alt={
                     APIDATA?.secondary_banner_image_detail?.alt || "SEO Banner"
                   }
-                  className="w-full rounded-[7px] object-cover"
+                  width={1400}
+                  height={350}
+                  className="w-full h-auto rounded-[7px] object-cover"
                   loading="lazy"
                 />
               </Link>

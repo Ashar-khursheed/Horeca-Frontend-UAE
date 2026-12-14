@@ -45,6 +45,9 @@ export default function BrandsSection({ brands }: { brands?: ApiBrand[] | null }
                     <img
                       src={logo}
                       alt={brand.name}
+                      width={180}
+                      height={64}
+                      loading="lazy"
                       className="max-h-13 md:max-h-16 w-auto max-w-35 md:max-w-45 object-contain filter grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300"
                       onError={(e) => {
                         const target = e.currentTarget;

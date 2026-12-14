@@ -4,6 +4,7 @@ import { apiUrls } from "@/apis/api-endpoint";
 import type { ApiBlog } from "@/components/blog-card";
 import CategoryPageClient from "./CategoryPageClient";
 import { SITE_URL } from "@/utils/site-url";
+import { plainTextExcerpt } from "@/utils/seo-jsonld";
 
 export const dynamic = "force-dynamic";
 
@@ -73,21 +74,24 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   );
 
   const category = res?.category;
-  if (!category) return { title: "Category Not Found" };
+  if (!category) notFound();
+
+  const description =
+    plainTextExcerpt(category.description, 160) ||
+    `Browse all ${category.name} articles and tips on HorecaStore.`;
+  const canonicalUrl = `${SITE_URL}/blog/category/${slug.toLowerCase()}`;
 
   return {
     title: `${category.name} Blogs | HorecaStore`,
-    description:
-      category.description ||
-      `Browse all ${category.name} articles and tips on HorecaStore.`,
+    description,
     robots: { index: true, follow: true },
     alternates: {
-      canonical: `${SITE_URL}/blog/category/${slug}`,
+      canonical: canonicalUrl,
     },
     openGraph: {
       title: `${category.name} Blogs | HorecaStore`,
-      description: category.description || `Browse all ${category.name} articles on HorecaStore.`,
-      url: `${SITE_URL}/blog/category/${slug}`,
+      description,
+      url: canonicalUrl,
       type: "website",
     },
   };

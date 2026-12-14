@@ -68,6 +68,8 @@ export async function generateMetadata({
   const { res } = await fetchLanding(slug, { page: 1, per_page: 1 }, countryCode);
 
   const data = res?.data;
+  if (!res?.success || !data) notFound();
+  if (data.status && data.status.toLowerCase() !== "active") notFound();
   const seo = data?.seo_management;
   const path = data?.seo_url?.startsWith("/")
     ? data.seo_url

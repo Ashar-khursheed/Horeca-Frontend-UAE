@@ -125,15 +125,19 @@ export async function generateMetadata({
 
   const seo = blog.seo;
   const title = seo?.title_tag || seo?.meta_title || blog.title;
+  // Always emit clean plain text (<=160 chars) for meta_description and og_description.
   // A description equal to the title adds nothing in search results; fall back
   // to an excerpt of the article itself.
-  const metaDescription = seo?.meta_description?.trim();
+  const metaDescription = plainTextExcerpt(seo?.meta_description, 160);
+  const articleExcerpt = plainTextExcerpt(blog.description, 160);
   const description =
     metaDescription && metaDescription !== title && metaDescription !== blog.title
       ? metaDescription
-      : plainTextExcerpt(blog.description) || blog.title;
+      : articleExcerpt || plainTextExcerpt(blog.title, 160);
+  const ogDescription =
+    plainTextExcerpt(seo?.og_description, 160) || description;
   const ogImage = seo?.og_image_url || blog.thumbnail || blog.desktop_banner;
-  const canonicalUrl = `${SITE_URL}/blog/${slug}`;
+  const canonicalUrl = `${SITE_URL}/blog/${slug.toLowerCase()}`;
 
   return {
     title,
@@ -145,7 +149,7 @@ export async function generateMetadata({
     },
     openGraph: {
       title: seo?.og_title || title,
-      description: seo?.og_description || description,
+      description: ogDescription,
       url: canonicalUrl,
       type: "article",
       images: ogImage ? [{ url: ogImage, alt: blog.title }] : [],
@@ -153,7 +157,7 @@ export async function generateMetadata({
     twitter: {
       card: "summary_large_image",
       title: seo?.og_title || title,
-      description: seo?.og_description || description,
+      description: ogDescription,
       images: ogImage ? [ogImage] : [],
     },
   };
@@ -184,7 +188,8 @@ export default async function BlogDetailPage({ params }: PageProps) {
 
   // CMS-authored schema wins; otherwise generate BlogPosting so every post has
   // article markup with author and dates.
-  const canonicalUrl = `${SITE_URL}/blog/${slug}`;
+  const canonicalUrl = `${SITE_URL}/blog/${slug.toLowerCase()}`;
+  const cleanMetaDesc = plainTextExcerpt(blog.seo?.meta_description, 160);
   const jsonLd =
     jsonLdHtml(blog.seo?.schema) ??
     jsonLdHtml(blog.seo?.seo_schema) ??
@@ -193,9 +198,9 @@ export default async function BlogDetailPage({ params }: PageProps) {
         url: canonicalUrl,
         headline: blog.title,
         description:
-          blog.seo?.meta_description && blog.seo.meta_description !== blog.title
-            ? blog.seo.meta_description
-            : plainTextExcerpt(blog.description),
+          cleanMetaDesc && cleanMetaDesc !== blog.title
+            ? cleanMetaDesc
+            : plainTextExcerpt(blog.description, 160),
         image: blog.desktop_banner || blog.thumbnail,
         datePublished: blog.blog_date || blog.created_at,
         dateModified: blog.seo?.updated_at,

@@ -625,8 +625,9 @@ export const ProductCard = ({
               <Image
                 src=""
                 alt={name}
-                fill
-                className="object-contain p-2"
+                width={400}
+                height={400}
+                className="absolute inset-0 w-full h-full object-contain p-2"
                 sizes="(max-width: 640px) 175px, (max-width: 1024px) 33vw, 20vw"
               />
             ) : (
@@ -635,10 +636,11 @@ export const ProductCard = ({
                   key={img}
                   src={img}
                   alt={product.alt_tags?.[i] || singleAltTag || name}
-                  fill
+                  width={400}
+                  height={400}
                   priority={aboveFold && i === 0}
                   loading={aboveFold && i === 0 ? "eager" : "lazy"}
-                  className="object-contain p-2 transition-opacity duration-500"
+                  className="absolute inset-0 w-full h-full object-contain p-2 transition-opacity duration-500"
                   style={{ opacity: imgIndex === i ? 1 : 0 }}
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).src =
@@ -843,6 +845,8 @@ export const ProductCard = ({
               <img
                 src={images_[0]}
                 alt={name}
+                width={56}
+                height={56}
                 className="w-14 h-14 object-contain rounded-[7px] border border-gray-100 bg-gray-50"
               />
             )}

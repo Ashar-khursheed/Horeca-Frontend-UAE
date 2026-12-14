@@ -7,7 +7,7 @@ import type { ApiCategory, ApiCategoryPage } from "@/utils/types";
 import type { ApiBrand } from "@/components/brands-section";
 import { cookies, headers } from "next/headers";
 import { revalidate } from "@/utils";
-import { SITE_URL } from "@/utils/site-url";
+import { buildSelfCanonicalUrl } from "@/utils/site-url";
 import { breadcrumbList, labelFromSlug } from "@/utils/seo-jsonld";
 import ProductJsonLd from "@/features/product-detail/json-ld-schema";
 
@@ -47,20 +47,33 @@ export async function generateMetadata({
   }
 
   const seo = res?.data?.seo;
+  const canonicalUrl = buildSelfCanonicalUrl(categorySlug);
 
-  if (!seo) return { title: categorySlug };
+  if (!seo) {
+    return {
+      title: labelFromSlug(categorySlug),
+      robots: { index: true, follow: true },
+      alternates: {
+        canonical: canonicalUrl,
+      },
+      openGraph: {
+        url: canonicalUrl,
+        type: "website",
+      },
+    };
+  }
 
   return {
-    title: seo.meta_title?.en ?? seo.title_tag?.en ?? categorySlug,
+    title: seo.meta_title?.en ?? seo.title_tag?.en ?? labelFromSlug(categorySlug),
     description: seo.meta_description?.en ?? undefined,
-    robots: {index: true, follow: true} ,
+    robots: { index: true, follow: true },
     alternates: {
-      canonical: `${SITE_URL}/${categorySlug}`,
+      canonical: canonicalUrl,
     },
     openGraph: {
       title: seo.og_title?.en ?? seo.meta_title?.en ?? undefined,
       description: seo.og_description?.en ?? seo.meta_description?.en ?? undefined,
-      url: `${SITE_URL}/${categorySlug}`,
+      url: canonicalUrl,
       images:
         seo.og_image_url?.en && seo.og_image_url.en !== "null"
           ? [{ url: seo.og_image_url.en, alt: seo.banner_image_alt_text?.en ?? undefined }]

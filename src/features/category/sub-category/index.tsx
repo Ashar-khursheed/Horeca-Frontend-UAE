@@ -566,6 +566,9 @@ export default function SubCategoryPage({
                     <img
                       src={child.image_url}
                       alt={getName(child.name, locale)}
+                      width={90}
+                      height={90}
+                      loading="lazy"
                       className="w-full max-w-17.5 md:max-w-22.5 aspect-square object-contain group-hover:scale-110 transition-transform duration-300"
                     />
                     <span className="text-[9px] md:text-[13px] font-light text-gray-500 group-hover:text-[#186737] text-center leading-tight transition-colors duration-200 line-clamp-2">

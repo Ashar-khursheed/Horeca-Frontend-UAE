@@ -79,9 +79,10 @@ export default async function ShopByCategories() {
                   <Image
                     src={cat.image_url}
                     alt={name}
-                    fill
+                    width={200}
+                    height={200}
                     loading="lazy"
-                    className="object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-sm p-3"
+                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-sm"
                     sizes="(max-width: 768px) 25vw, (max-width: 1024px) 20vw, (max-width: 1280px) 16vw, 12vw"
                   />
                 </div>

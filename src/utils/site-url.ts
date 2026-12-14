@@ -38,6 +38,30 @@ export const SITE_URL = (CONFIGURED_SITE_URL || DEFAULT_SITE_URL).replace(
   "",
 );
 
+function normalizeCanonicalSegment(part: string): string {
+  try {
+    return encodeURIComponent(decodeURIComponent(part).toLowerCase());
+  } catch {
+    return part.toLowerCase();
+  }
+}
+
+/**
+ * Build a clean, lowercase, query-param-free self-canonical URL on SITE_URL.
+ * Strips query strings (?parent=..., etc.) and hash fragments.
+ */
+export function buildSelfCanonicalUrl(
+  ...segments: (string | undefined | null)[]
+): string {
+  const cleanPath = segments
+    .filter((s): s is string => typeof s === "string" && s.trim().length > 0)
+    .flatMap((s) => s.split("?")[0].split("#")[0].split("/"))
+    .filter(Boolean)
+    .map(normalizeCanonicalSegment)
+    .join("/");
+  return cleanPath ? `${SITE_URL}/${cleanPath}` : `${SITE_URL}/`;
+}
+
 /**
  * Country whose prices the store is listed in (AED for UAE, USD for US).
  * Structured data must always be built for this country, never for the

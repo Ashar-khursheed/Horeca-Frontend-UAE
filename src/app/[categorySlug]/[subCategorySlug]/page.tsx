@@ -11,7 +11,7 @@ import {
 import { cookies, headers } from "next/headers";
 import ProductJsonLd from "@/features/product-detail/json-ld-schema";
 import { revalidate } from "@/utils";
-import { SITE_URL } from "@/utils/site-url";
+import { buildSelfCanonicalUrl } from "@/utils/site-url";
 import { breadcrumbList, labelFromSlug } from "@/utils/seo-jsonld";
 
 
@@ -72,19 +72,33 @@ export async function generateMetadata({
   if (!res?.success) notFound();
 
   const seo = res?.seo;
-  if (!seo) return { title: subCategorySlug };
+  const canonicalUrl = buildSelfCanonicalUrl(categorySlug, subCategorySlug);
+
+  if (!seo) {
+    return {
+      title: labelFromSlug(subCategorySlug),
+      robots: { index: true, follow: true },
+      alternates: {
+        canonical: canonicalUrl,
+      },
+      openGraph: {
+        url: canonicalUrl,
+        type: "website",
+      },
+    };
+  }
 
   return {
-    title: seo.meta_title ?? seo.title_tag ?? subCategorySlug,
+    title: seo.meta_title ?? seo.title_tag ?? labelFromSlug(subCategorySlug),
     description: seo.meta_description ?? undefined,
-    robots: {index: true, follow: true} ,
+    robots: { index: true, follow: true },
     alternates: {
-      canonical: `${SITE_URL}/${categorySlug}/${subCategorySlug}`,
+      canonical: canonicalUrl,
     },
     openGraph: {
       title: seo.og_title ?? seo.meta_title ?? undefined,
       description: seo.og_description ?? seo.meta_description ?? undefined,
-      url: `${SITE_URL}/${categorySlug}/${subCategorySlug}`,
+      url: canonicalUrl,
       images:
         seo.og_image_url && seo.og_image_url !== "null"
           ? [
@@ -267,13 +281,6 @@ export default async function SubCategorySlugPage({
       : schemaObj
         ? JSON.stringify(schemaObj)
         : undefined;
-
-        console.log("api response", {
-          navigationRes,
-          subCategoryPageRes,
-          productsRes
-        })
-
 
   if (!subCategoryPageRes?.success) notFound();
   if (!navigationRes || !navigationRes.data?.length) notFound();

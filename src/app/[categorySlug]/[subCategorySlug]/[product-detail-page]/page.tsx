@@ -9,7 +9,7 @@ import ProductJsonLd from '@/features/product-detail/json-ld-schema'
 import type { NutritionFact, ProductDetailResponse } from '@/features/product-detail/types'
 import { cookies, headers } from 'next/headers'
 import { revalidate } from '@/utils'
-import { SITE_URL, STORE_COUNTRY_CODE } from '@/utils/site-url'
+import { buildSelfCanonicalUrl, STORE_COUNTRY_CODE } from '@/utils/site-url'
 import { normalizeProductSchema } from '@/utils/product-schema'
 import { breadcrumbList, cleanTitle, labelFromSlug } from '@/utils/seo-jsonld'
 
@@ -105,18 +105,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     : undefined
   const firstImg = product.images?.[0]
 
+  const canonicalUrl = product.url
+    ? buildSelfCanonicalUrl(product.url)
+    : buildSelfCanonicalUrl(categorySlug, subCategorySlug, productSlug)
+
   return {
     title: title ?? undefined,
     description,
     // robots: liveProductRobots(),
-    robots: {index: true, follow: true} ,
+    robots: { index: true, follow: true },
     alternates: {
-      canonical: `${SITE_URL}/${categorySlug}/${subCategorySlug}/${productSlug}`,
+      canonical: canonicalUrl,
     },
     openGraph: {
       title: ogTitle,
       description: ogDesc,
-      url: `${SITE_URL}${product.url}`,
+      url: canonicalUrl,
       images: ogImg
         ? [{ url: ogImg }]
         : firstImg
@@ -178,7 +182,7 @@ export default async function ProductDetailSlugPage({ params }: PageProps) {
     countryCode === STORE_COUNTRY_CODE
       ? productData
       : await fetchProduct(productSlug, locale, false, STORE_COUNTRY_CODE)
-  const canonicalUrl = `${SITE_URL}/${categorySlug}/${subCategorySlug}/${productSlug}`
+  const canonicalUrl = buildSelfCanonicalUrl(categorySlug, subCategorySlug, productSlug)
   const schema = normalizeProductSchema(
     schemaSource?.data?.seo?.seo_schema,
     canonicalUrl,
