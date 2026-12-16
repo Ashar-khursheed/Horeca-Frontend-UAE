@@ -661,7 +661,7 @@ export default function ContactUsPage() {
                   Contact Numbers
                 </p>
                 <a
-                  href="tel:+18664467322"
+                  href="tel:+971800467322"
                   className="flex items-center gap-2 text-sm font-semibold text-[#186737] hover:underline"
                 >
                   <Phone size={13} />  800-467-322
@@ -675,7 +675,7 @@ export default function ContactUsPage() {
               </div>
 
               {/* <a
-                href="tel:+18664467322"
+                href="tel:+971800467322"
                 className="mt-4 flex items-center justify-center gap-2 h-10 w-full rounded-[8px] bg-[#186737] hover:bg-[#145c30] text-white text-xs font-bold transition-all"
               >
                 <Phone size={13} /> Call Us 

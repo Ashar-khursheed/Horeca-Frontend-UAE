@@ -129,7 +129,7 @@ async function resolveCountryCode(request: NextRequest): Promise<string> {
     } catch {}
   }
 
-  return "US";
+  return "AE";
 }
 
 function isPaymentGatewayReturn(request: NextRequest): boolean {

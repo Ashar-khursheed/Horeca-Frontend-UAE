@@ -59,7 +59,7 @@ export default async function RootLayout({
   const countryCode =
     reqHeaders.get("x-country-code") ??
     cookieStore.get("hc_cc")?.value ??
-    "US";
+    "AE";
 
   // ── Redirect lookup ────────────────────────────────────────────────────────
   // Skip app feature routes — their paths embed per-session/dynamic tokens
