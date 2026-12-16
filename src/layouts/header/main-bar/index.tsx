@@ -407,27 +407,38 @@ export default function NavigationStatic({
                 className="relative hidden xl:block shrink-0"
                 ref={contactRef}
               >
-                <button
-                  onMouseDown={(e) => e.stopPropagation()}
-                  onClick={() => setShowContact((v) => !v)}
+                <div
                   className={`flex items-center gap-1 xl:gap-1.5 border rounded-full px-2 xl:px-2.5 2xl:px-3 h-10 transition-colors group   ${showContact ? "border-[#186737]" : "border-gray-200 hover:border-[#186737]"}`}
                 >
-                  <div className="w-6 h-6 rounded-full bg-[#186737]/10 flex items-center justify-center shrink-0">
-                    <Phone size={12} className="text-[#186737]" />
-                  </div>
-                  <div className="flex flex-col items-start">
-                    <span className="text-[10px] text-gray-400 leading-none">
-                      Call Us
-                    </span>
-                    <span className="text-[10px] xl:text-[11px] 2xl:text-xs font-semibold text-green-900 leading-tight group-hover:text-[#186737] transition-colors">
-                      +968 9979 4123
-                    </span>
-                  </div>
-                  <ChevronDown
-                    size={12}
-                    className={`text-gray-400 transition-transform duration-200 ${showContact ? "rotate-180 text-[#186737]" : ""}`}
-                  />
-                </button>
+                  <a
+                    href="tel:+96899794123"
+                    className="flex items-center gap-1 xl:gap-1.5"
+                  >
+                    <div className="w-6 h-6 rounded-full bg-[#186737]/10 flex items-center justify-center shrink-0">
+                      <Phone size={12} className="text-[#186737]" />
+                    </div>
+                    <div className="flex flex-col items-start">
+                      <span className="text-[10px] text-gray-400 leading-none">
+                        Call Us
+                      </span>
+                      <span className="text-[10px] xl:text-[11px] 2xl:text-xs font-semibold text-green-900 leading-tight group-hover:text-[#186737] transition-colors">
+                        +968 9979 4123
+                      </span>
+                    </div>
+                  </a>
+                  <button
+                    type="button"
+                    aria-label="More contact options"
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onClick={() => setShowContact((v) => !v)}
+                    className="flex items-center"
+                  >
+                    <ChevronDown
+                      size={12}
+                      className={`text-gray-400 transition-transform duration-200 ${showContact ? "rotate-180 text-[#186737]" : ""}`}
+                    />
+                  </button>
+                </div>
 
                 {showContact && (
                   <div
@@ -576,49 +587,48 @@ export default function NavigationStatic({
                 </Link>
 
                 {/* Cart */}
-                <Link     href={cartId ? `/cart/${cartId}` : "/cart"}>
-                  <button className="flex items-center gap-2 bg-[#186737] hover:bg-[#145c2e] transition-colors text-white rounded-[7px] pl-3 pr-4 h-10">
-                    <div className="relative">
-                      <ShoppingCart size={18} />
-                      {cartCount > 0 && (
-                        <span className="absolute -top-2 -right-2 min-w-4.5 h-4.5 bg-white text-[#186737] text-[10px] font-black rounded-full flex items-center justify-center px-1 leading-none border border-[#186737]">
-                          {cartLabel}
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-xs font-semibold">Cart</span>
-                  </button>
+                <Link
+                  href={cartId ? `/cart/${cartId}` : "/cart"}
+                  className="flex items-center gap-2 bg-[#186737] hover:bg-[#145c2e] transition-colors text-white rounded-[7px] pl-3 pr-4 h-10"
+                >
+                  <div className="relative">
+                    <ShoppingCart size={18} />
+                    {cartCount > 0 && (
+                      <span className="absolute -top-2 -right-2 min-w-4.5 h-4.5 bg-white text-[#186737] text-[10px] font-black rounded-full flex items-center justify-center px-1 leading-none border border-[#186737]">
+                        {cartLabel}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-xs font-semibold">Cart</span>
                 </Link>
               </div>
 
               {/* ── Mobile Right (hamburger) ── */}
               <div className="flex xl:hidden items-center gap-1">
                 {/* Mobile cart icon */}
-                <Link href={"/cart"} aria-label="Cart">
-                  <button
-                    aria-label="Cart"
-                    className="relative w-9 h-9 sm:flex hidden  items-center justify-center rounded-[7px] text-gray-600 hover:bg-gray-100 transition-colors"
-                  >
-                    <ShoppingCart size={20} />
-                    {cartCount > 0 && (
-                      <span className="absolute top-0.5 right-0.5 min-w-4 h-4 bg-[#186737] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5 leading-none">
-                        {cartLabel}
-                      </span>
-                    )}
-                  </button>
+                <Link
+                  href="/cart"
+                  aria-label="Cart"
+                  className="relative w-9 h-9 sm:flex hidden items-center justify-center rounded-[7px] text-gray-600 hover:bg-gray-100 transition-colors"
+                >
+                  <ShoppingCart size={20} />
+                  {cartCount > 0 && (
+                    <span className="absolute top-0.5 right-0.5 min-w-4 h-4 bg-[#186737] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5 leading-none">
+                      {cartLabel}
+                    </span>
+                  )}
                 </Link>
-                <Link href={"/wishlist"} aria-label="Wishlist">
-                  <button
-                    aria-label="Wishlist"
-                    className="relative w-9 h-9 sm:flex hidden  items-center justify-center rounded-[7px] text-gray-600 hover:bg-gray-100 transition-colors"
-                  >
-                    <Heart size={20} />
-                    {wishlistCount > 0 && (
-                      <span className="absolute top-0.5 right-0.5 min-w-4 h-4 bg-[#186737] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5 leading-none">
-                        {wishlistCount > 99 ? "99+" : wishlistCount}
-                      </span>
-                    )}
-                  </button>
+                <Link
+                  href="/wishlist"
+                  aria-label="Wishlist"
+                  className="relative w-9 h-9 sm:flex hidden items-center justify-center rounded-[7px] text-gray-600 hover:bg-gray-100 transition-colors"
+                >
+                  <Heart size={20} />
+                  {wishlistCount > 0 && (
+                    <span className="absolute top-0.5 right-0.5 min-w-4 h-4 bg-[#186737] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5 leading-none">
+                      {wishlistCount > 99 ? "99+" : wishlistCount}
+                    </span>
+                  )}
                 </Link>
                 <button
                   onClick={() => router.push("/search")}

@@ -7644,7 +7644,7 @@ export const ContactUsFAQ = [
       },
       {
         question: "How do I contact your driver?",
-        answer: "Call us at 800-HORECA (467-322) — we'll coordinate with our driver and connect you directly if needed to ensure smooth delivery.",
+        answer: "Call us at +968 9979 4123 — we'll coordinate with our driver and connect you directly if needed to ensure smooth delivery.",
       },
       {
         question: "Who should I reach out to if my delivery is delayed?",
