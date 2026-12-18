@@ -561,7 +561,7 @@ export default function NavigationStatic({
                 {/* Wishlist */}
                 <Link
                   href="/wishlist"
-                  aria-label="Wishlist"
+                  aria-label={wishlistCount > 0 ? `Wishlist (${wishlistCount})` : "Wishlist"}
                   className="relative w-10 h-10 flex items-center justify-center rounded-[7px] hover:bg-gray-50 transition-colors group"
                 >
                   <Heart
@@ -569,56 +569,67 @@ export default function NavigationStatic({
                     className="text-gray-500 group-hover:text-[#186737] transition-colors"
                   />
                   {wishlistCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 min-w-4.5 h-4.5 bg-[#186737] text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none">
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-0.5 -right-0.5 min-w-4.5 h-4.5 bg-[#186737] text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none"
+                    >
                       {wishlistCount > 99 ? "99+" : wishlistCount}
                     </span>
                   )}
                 </Link>
 
                 {/* Cart */}
-                <Link     href={cartId ? `/cart/${cartId}` : "/cart"}>
-                  <button className="flex items-center gap-2 bg-[#186737] hover:bg-[#145c2e] transition-colors text-white rounded-[7px] pl-3 pr-4 h-10">
-                    <div className="relative">
-                      <ShoppingCart size={18} />
-                      {cartCount > 0 && (
-                        <span className="absolute -top-2 -right-2 min-w-4.5 h-4.5 bg-white text-[#186737] text-[10px] font-black rounded-full flex items-center justify-center px-1 leading-none border border-[#186737]">
-                          {cartLabel}
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-xs font-semibold">Cart</span>
-                  </button>
+                <Link
+                  href={cartId ? `/cart/${cartId}` : "/cart"}
+                  className="flex items-center gap-2 bg-[#186737] hover:bg-[#145c2e] transition-colors text-white rounded-[7px] pl-3 pr-4 h-10"
+                >
+                  <div className="relative">
+                    <ShoppingCart size={18} />
+                    {cartCount > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-2 -right-2 min-w-4.5 h-4.5 bg-white text-[#186737] text-[10px] font-black rounded-full flex items-center justify-center px-1 leading-none border border-[#186737]"
+                      >
+                        {cartLabel}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-xs font-semibold">Cart</span>
                 </Link>
               </div>
 
               {/* ── Mobile Right (hamburger) ── */}
               <div className="flex xl:hidden items-center gap-1">
                 {/* Mobile cart icon */}
-                <Link href={"/cart"} aria-label="Cart">
-                  <button
-                    aria-label="Cart"
-                    className="relative w-9 h-9 sm:flex hidden  items-center justify-center rounded-[7px] text-gray-600 hover:bg-gray-100 transition-colors"
-                  >
-                    <ShoppingCart size={20} />
-                    {cartCount > 0 && (
-                      <span className="absolute top-0.5 right-0.5 min-w-4 h-4 bg-[#186737] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5 leading-none">
-                        {cartLabel}
-                      </span>
-                    )}
-                  </button>
+                <Link
+                  href={"/cart"}
+                  aria-label={cartCount > 0 ? `Cart (${cartLabel})` : "Cart"}
+                  className="relative w-9 h-9 sm:flex hidden items-center justify-center rounded-[7px] text-gray-600 hover:bg-gray-100 transition-colors"
+                >
+                  <ShoppingCart size={20} />
+                  {cartCount > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0.5 right-0.5 min-w-4 h-4 bg-[#186737] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5 leading-none"
+                    >
+                      {cartLabel}
+                    </span>
+                  )}
                 </Link>
-                <Link href={"/wishlist"} aria-label="Wishlist">
-                  <button
-                    aria-label="Wishlist"
-                    className="relative w-9 h-9 sm:flex hidden  items-center justify-center rounded-[7px] text-gray-600 hover:bg-gray-100 transition-colors"
-                  >
-                    <Heart size={20} />
-                    {wishlistCount > 0 && (
-                      <span className="absolute top-0.5 right-0.5 min-w-4 h-4 bg-[#186737] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5 leading-none">
-                        {wishlistCount > 99 ? "99+" : wishlistCount}
-                      </span>
-                    )}
-                  </button>
+                <Link
+                  href={"/wishlist"}
+                  aria-label={wishlistCount > 0 ? `Wishlist (${wishlistCount})` : "Wishlist"}
+                  className="relative w-9 h-9 sm:flex hidden items-center justify-center rounded-[7px] text-gray-600 hover:bg-gray-100 transition-colors"
+                >
+                  <Heart size={20} />
+                  {wishlistCount > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0.5 right-0.5 min-w-4 h-4 bg-[#186737] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5 leading-none"
+                    >
+                      {wishlistCount > 99 ? "99+" : wishlistCount}
+                    </span>
+                  )}
                 </Link>
                 <button
                   onClick={() => router.push("/search")}

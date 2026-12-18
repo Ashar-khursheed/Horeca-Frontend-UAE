@@ -195,7 +195,7 @@ export function blogPosting(input: BlogPostingInput) {
       ...org,
       logo: {
         "@type": "ImageObject",
-        url: `${SITE_URL}/images/logo/11_Sep_2025_logo.png`,
+        url: `${SITE_URL}/logo.png`,
       },
     },
   };

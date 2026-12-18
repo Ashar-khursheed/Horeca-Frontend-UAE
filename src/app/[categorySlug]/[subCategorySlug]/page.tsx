@@ -11,7 +11,7 @@ import {
 import { cookies, headers } from "next/headers";
 import ProductJsonLd from "@/features/product-detail/json-ld-schema";
 import { revalidate } from "@/utils";
-import { buildSelfCanonicalUrl } from "@/utils/site-url";
+import { buildSelfCanonicalUrl, resolveSsrCountryCode } from "@/utils/site-url";
 import { breadcrumbList, labelFromSlug } from "@/utils/seo-jsonld";
 
 
@@ -52,10 +52,7 @@ export async function generateMetadata({
   const { categorySlug, subCategorySlug } = await params;
 
   const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const countryCode =
-    reqHeaders.get("x-country-code") ??
-    cookieStore.get("hc_cc")?.value ??
-    "US";
+  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
 
   const res = await makeApiCallSSR<InnerCategoryPageResponse>(
     apiUrls.INNER_CATEGORY_PAGES_WITH_FILTER,
@@ -126,10 +123,7 @@ export default async function SubCategorySlugPage({
 }: PageProps) {
   const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
   const isLoggedIn = !!cookieStore.get("token")?.value;
-  const countryCode =
-    reqHeaders.get("x-country-code") ??
-    cookieStore.get("hc_cc")?.value ??
-    "US";
+  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
   const { categorySlug, subCategorySlug } = await params;
   const {
     parent,

@@ -1,41 +1,24 @@
 import { getAuthCookieDomain } from "@/utils/canonical-origin";
 import { getLocationData, setLocationData, type LocationData } from "@/utils/locationStorage";
+import { STORE_COUNTRY_CODE } from "@/utils/site-url";
 
-const GEO_API = `${process.env.NEXT_PUBLIC_API_BASE_URL}frontend/location`;
-const FALLBACK = "IN";
+const FALLBACK = STORE_COUNTRY_CODE;
 const COOKIE_NAME = "hc_cc";
 const MANUAL_COOKIE = "hc_cc_manual";
 const MANUAL_KEY = "hc_country_manual";
 export const COUNTRY_QUERY_PARAM = "cc";
 
-interface GeoResponse {
-  status: string;
-  countryCode: string;
-}
-
-// SSR: reads country from cookie set by client (most reliable)
-// Falls back to location API with user IP if cookie not present
-export async function getCountryCodeSSR(userIp?: string, cookieValue?: string): Promise<string> {
-  // Cookie set by the browser on previous visit — most accurate
-  if (cookieValue) return cookieValue;
-  try {
-    const reqHeaders: Record<string, string> = {};
-    if (userIp) reqHeaders["X-Forwarded-For"] = userIp;
-    const controller = new AbortController();
-    const tid = setTimeout(() => controller.abort(), 400);
-    const res  = await fetch(GEO_API, { cache: "no-store", headers: reqHeaders, signal: controller.signal });
-    clearTimeout(tid);
-    const data: GeoResponse = await res.json();
-    if (data.status === "success" && data.countryCode) return data.countryCode;
-  } catch {}
+// SSR: never auto-switches via Geo-IP. Honors only an explicit cookie value
+// passed by the caller or defaults strictly to STORE_COUNTRY_CODE ("AE").
+export async function getCountryCodeSSR(_userIp?: string, cookieValue?: string): Promise<string> {
+  if (cookieValue && /^[A-Za-z]{2}$/.test(cookieValue)) {
+    return cookieValue.toUpperCase();
+  }
   return FALLBACK;
 }
 
 const CC_KEY      = "hc_country_code";
 const CC_TIME_KEY = "hc_country_code_time";
-const CC_TTL      = 5 * 60 * 1000; // 5 minutes
-
-let isFetchingLocation = false;
 
 export function readCountryCookie(): string | null {
   if (typeof window === "undefined") return null;
@@ -131,65 +114,17 @@ export function stripCountryQueryFromUrl() {
   );
 }
 
-// Client: detects from browser (correct user IP), caches in localStorage + cookie
+// Client: returns explicit user-selected country if manually chosen, otherwise
+// strictly defaults to STORE_COUNTRY_CODE ("AE" on horecastore.ae) without Geo-IP switching.
 export async function getCountryCodeClient(): Promise<string> {
   try {
-    const cached     = localStorage.getItem(CC_KEY);
-    const cachedTime = localStorage.getItem(CC_TIME_KEY);
-    const isValid    = cached && cachedTime && (Date.now() - Number(cachedTime) < CC_TTL);
-    const cookieCode = readCountryCookie();
-
-    if (isManualCountry() && cached) {
-      return cached;
-    }
-
-    if (isValid && cached) {
-      return cached;
-    }
-
-    // First visit: use the IP country cookie set by middleware
-    if (cookieCode) {
-      if (!isFetchingLocation && !isManualCountry()) {
-        isFetchingLocation = true;
-        fetch(GEO_API)
-          .then((res) => res.json())
-          .then((data: GeoResponse) => {
-            if (isManualCountry()) return;
-            if (data.status === "success" && data.countryCode) {
-              localStorage.setItem(CC_KEY, data.countryCode);
-              localStorage.setItem(CC_TIME_KEY, Date.now().toString());
-            }
-          })
-          .catch(() => {})
-          .finally(() => {
-            isFetchingLocation = false;
-          });
+    if (isManualCountry()) {
+      const manualCode = localStorage.getItem(CC_KEY) || readCountryCookie();
+      if (manualCode && /^[A-Za-z]{2}$/.test(manualCode)) {
+        return manualCode.toUpperCase();
       }
-      return cookieCode;
     }
-
-    // Cache is expired or missing. Fetch in the background and do not await it.
-    if (!isFetchingLocation && !isManualCountry()) {
-      isFetchingLocation = true;
-      fetch(GEO_API)
-        .then((res) => res.json())
-        .then((data: GeoResponse) => {
-          if (isManualCountry()) return;
-          if (data.status === "success" && data.countryCode) {
-            const code = data.countryCode;
-            localStorage.setItem(CC_KEY, code);
-            localStorage.setItem(CC_TIME_KEY, Date.now().toString());
-            writeCountryCookie(code);
-          }
-        })
-        .catch(() => {})
-        .finally(() => {
-          isFetchingLocation = false;
-        });
-    }
-
-    // Return cached (even if expired) or fallback immediately to avoid blocking requests
-    return cached || FALLBACK;
+    return FALLBACK;
   } catch {
     return FALLBACK;
   }

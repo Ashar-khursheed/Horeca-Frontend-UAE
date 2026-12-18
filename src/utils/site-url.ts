@@ -33,10 +33,25 @@ const DEFAULT_SITE_URL = IS_UAE_REGION
   ? "https://www.horecastore.ae"
   : "https://www.thehorecastore.com";
 
-export const SITE_URL = (CONFIGURED_SITE_URL || DEFAULT_SITE_URL).replace(
-  /\/$/,
-  "",
-);
+function normalizeSiteUrl(raw: string): string {
+  const trimmed = raw.replace(/\/$/, "");
+  try {
+    const parsed = new URL(trimmed.includes("://") ? trimmed : `https://${trimmed}`);
+    // Enforce www on production apex horecastore.ae so canonicals never split
+    // between https://horecastore.ae and https://www.horecastore.ae.
+    if (parsed.hostname.toLowerCase() === "horecastore.ae") {
+      parsed.hostname = "www.horecastore.ae";
+      parsed.protocol = "https:";
+      parsed.port = "";
+      return parsed.origin;
+    }
+    return `${parsed.protocol}//${parsed.host}`;
+  } catch {
+    return DEFAULT_SITE_URL;
+  }
+}
+
+export const SITE_URL = normalizeSiteUrl(CONFIGURED_SITE_URL || DEFAULT_SITE_URL);
 
 function normalizeCanonicalSegment(part: string): string {
   try {
@@ -70,3 +85,29 @@ export function buildSelfCanonicalUrl(
  * wrong price for Google Merchant Center and rich results.
  */
 export const STORE_COUNTRY_CODE = IS_UAE_REGION ? "AE" : "US";
+export const STORE_CURRENCY_CODE = IS_UAE_REGION ? "AED" : "USD";
+export const STORE_COUNTRY_NAME = IS_UAE_REGION
+  ? "United Arab Emirates"
+  : "United States";
+
+/**
+ * Resolve the country code for SSR requests.
+ * Strictly defaults to STORE_COUNTRY_CODE ("AE" on horecastore.ae) unless
+ * middleware set x-country-code (which only differs on explicit user selection)
+ * or the user explicitly saved a manual selection cookie (hc_cc_manual=1).
+ */
+export function resolveSsrCountryCode(
+  reqHeaders?: { get(name: string): string | null } | null,
+  cookieStore?: { get(name: string): { value: string } | undefined } | null,
+): string {
+  const fromHeader = reqHeaders?.get("x-country-code")?.trim();
+  if (fromHeader && /^[A-Za-z]{2}$/.test(fromHeader)) {
+    return fromHeader.toUpperCase();
+  }
+  const isManual = cookieStore?.get("hc_cc_manual")?.value === "1";
+  const fromCookie = cookieStore?.get("hc_cc")?.value?.trim();
+  if (isManual && fromCookie && /^[A-Za-z]{2}$/.test(fromCookie)) {
+    return fromCookie.toUpperCase();
+  }
+  return STORE_COUNTRY_CODE;
+}

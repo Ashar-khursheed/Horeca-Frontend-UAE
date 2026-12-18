@@ -21,7 +21,6 @@ import { FeaturedBrandsSection } from "./features-brand/FeaturedBrandsSection";
 import { HomeBlogsSection } from "./HomeBlogsSection";
 import HeroBanner, { type SliderItem } from "./hero-banner";
 import type { MarketingPromotion } from "./hero-banner/promotions-slider";
-import WhatsAppFloat from "@/components/whatsapp-float";
 import ShopByCategories from "./shop-by-category";
 
 export const Home = ({
@@ -88,6 +87,7 @@ export const Home = ({
               <Image
                 src={FoodTruckBanner}
                 alt="Food Truck Banner"
+                quality={75}
                 loading="lazy"
                 className="rounded-[7px] w-full h-auto"
                 sizes="100vw"
@@ -104,7 +104,6 @@ export const Home = ({
       <div className="md:block hidden">
         <HomeBlogsSection />
       </div>
-      <WhatsAppFloat />
     </>
   );
 };

@@ -10,6 +10,8 @@
  * STORE_COUNTRY_CODE so the amount always matches `priceCurrency`.
  */
 
+import { IS_UAE_REGION, STORE_CURRENCY_CODE } from "@/utils/site-url";
+
 type Json = Record<string, unknown>;
 
 function isObject(value: unknown): value is Json {
@@ -24,6 +26,11 @@ function hasType(node: Json, type: string): boolean {
 function cleanOffer(offer: unknown, canonicalUrl: string, today: string): void {
   if (!isObject(offer)) return;
   offer.url = canonicalUrl;
+  if (IS_UAE_REGION) {
+    offer.priceCurrency = "AED";
+  } else if (!offer.priceCurrency) {
+    offer.priceCurrency = STORE_CURRENCY_CODE;
+  }
   const validUntil = offer.priceValidUntil;
   if (typeof validUntil === "string" && validUntil.slice(0, 10) < today) {
     delete offer.priceValidUntil;

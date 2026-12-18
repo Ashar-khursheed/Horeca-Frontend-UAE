@@ -17,7 +17,7 @@ export function CompareTray() {
             key={p.id}
             className="relative w-9 h-9 rounded-full border-2 border-white bg-gray-50 overflow-hidden shrink-0"
           >
-            {p.image && <img src={p.image} alt="" className="w-full h-full object-contain p-1" />}
+            {p.image && <img src={p.image} alt="" width={36} height={36} loading="lazy" className="w-full h-full object-contain p-1" />}
             <button
               onClick={() => removeFromCompare(p.id)}
               aria-label="Remove from compare"

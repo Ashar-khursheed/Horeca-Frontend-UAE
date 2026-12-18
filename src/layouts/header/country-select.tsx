@@ -2,10 +2,11 @@
 
 import { apiUrls } from "@/apis/api-endpoint";
 import { makeApiRequest } from "@/apis/axios-instance";
-import { persistSelectedCountry, readCountryCookie, reloadForCountry } from "@/utils/country";
+import { isManualCountry, persistSelectedCountry, readCountryCookie, reloadForCountry } from "@/utils/country";
 import { countryNameToIso } from "@/utils/country-iso";
 import { useLocationData } from "@/utils/locationStorage";
 import { refreshGuestCartPrices, refreshQuotePrices } from "@/utils/refresh-guest-cart";
+import { STORE_COUNTRY_CODE, STORE_COUNTRY_NAME } from "@/utils/site-url";
 import { Check, ChevronDown, MapPin, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -90,11 +91,12 @@ export default function HeaderCountrySelect({
 
   useEffect(() => {
     if (!ordered.length) return;
-    const currentName = location?.country ?? "";
+    const manual = isManualCountry();
+    const currentName = manual ? (location?.country ?? "") : STORE_COUNTRY_NAME;
     const currentCode = (
-      location?.countryCode ||
-      readCountryCookie() ||
-      ""
+      manual
+        ? location?.countryCode || readCountryCookie() || STORE_COUNTRY_CODE
+        : STORE_COUNTRY_CODE
     ).toUpperCase();
     const match = ordered.find((c) => {
       if (currentName && c.name.toLowerCase() === currentName.toLowerCase()) {
@@ -142,7 +144,13 @@ export default function HeaderCountrySelect({
     <div ref={containerRef} className={`relative shrink-0 ${className}`}>
       <button
         type="button"
-        aria-label="Select country"
+        aria-label={
+          loading
+            ? "Loading country"
+            : changing
+              ? "Updating country"
+              : `${selected?.name ?? "Country"} - Select country`
+        }
         disabled={loading || changing}
         onClick={() => !loading && !changing && setOpen((v) => !v)}
         className={

@@ -7,7 +7,7 @@ import type { ApiCategory, ApiCategoryPage } from "@/utils/types";
 import type { ApiBrand } from "@/components/brands-section";
 import { cookies, headers } from "next/headers";
 import { revalidate } from "@/utils";
-import { buildSelfCanonicalUrl } from "@/utils/site-url";
+import { buildSelfCanonicalUrl, resolveSsrCountryCode } from "@/utils/site-url";
 import { breadcrumbList, labelFromSlug } from "@/utils/seo-jsonld";
 import ProductJsonLd from "@/features/product-detail/json-ld-schema";
 
@@ -22,10 +22,7 @@ export async function generateMetadata({
   const { categorySlug } = await params;
 
   const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const countryCode =
-    reqHeaders.get("x-country-code") ??
-    cookieStore.get("hc_cc")?.value ??
-    "US";
+  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
 
   const res = await makeApiCallSSR<{ success: boolean; data: ApiCategoryPage }>(
     apiUrls.MAIN_CATEGPRY_PAGES(categorySlug),
@@ -89,10 +86,7 @@ export default async function CategorySlugPage({ params }: PageProps) {
   const { categorySlug } = await params;
   const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
   const isLoggedIn  = !!cookieStore.get("token")?.value;
-  const countryCode =
-    reqHeaders.get("x-country-code") ??
-    cookieStore.get("hc_cc")?.value ??
-    "US";
+  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
   const [navigationRes, categoryPageRes, brandsRes] = await Promise.all([
     makeApiCallSSR<{ success: boolean; data: ApiCategory[] }>(
       apiUrls.NavigationAPI,

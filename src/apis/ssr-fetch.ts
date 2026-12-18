@@ -106,6 +106,7 @@
 
 
 import { headers, cookies } from "next/headers";
+import { resolveSsrCountryCode } from "@/utils/site-url";
 
 const API_BASE = (
   process.env.NEXT_PUBLIC_API_BASE_URL ??
@@ -163,9 +164,7 @@ export async function makeApiCallSSR<T = unknown>(
 
     const countryCode =
       options?.countryCode ??
-      reqHeaders?.get("x-country-code") ??
-      cookieStore?.get("hc_cc")?.value ??
-      "US";
+      resolveSsrCountryCode(reqHeaders, cookieStore);
 
     qs.set("force_country", countryCode);
 

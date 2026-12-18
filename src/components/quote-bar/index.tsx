@@ -81,6 +81,9 @@ export function QuoteBar() {
                   <img
                     src={p.image}
                     alt=""
+                    width={44}
+                    height={44}
+                    loading="lazy"
                     className="h-full w-full object-contain p-0.5"
                   />
                 ) : (
@@ -130,7 +133,7 @@ export function MobileQuoteFab() {
   return (
     <Link
       href="/create-quotation"
-      aria-label="Create quotation"
+      aria-label="Quote - Create quotation"
       className="fixed left-4 z-40 flex h-14 w-14 flex-col items-center justify-center rounded-full bg-[#186737] text-white shadow-[0_8px_24px_rgba(24,103,55,0.45)] active:scale-95 lg:hidden"
       style={{ bottom: "calc(92px + env(safe-area-inset-bottom))" }}
     >

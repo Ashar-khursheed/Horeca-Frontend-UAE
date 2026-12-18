@@ -105,11 +105,9 @@ function PromoLink({
 
 function PromoCard({
   promo,
-  priority,
   target,
 }: {
   promo: MarketingPromotion;
-  priority: boolean;
   target: { href: string; external: boolean } | null;
 }) {
   const cta = promo.cta_button_text?.trim();
@@ -144,16 +142,18 @@ function PromoCard({
           </PromoLink>
         )}
       </div>
-      <PromoLink target={target} className="relative h-full outline-none">
+      <PromoLink target={target} className="relative h-full outline-none overflow-hidden">
         {hasImage ? (
           <Image
             src={promo.image_url!}
             alt={promo.title || "Promotion"}
-            fill
-            className="object-cover object-top"
+            width={240}
+            height={240}
+            quality={75}
+            className="w-full h-full object-cover object-top"
             sizes="(max-width: 1024px) 30vw, 12vw"
-            priority={priority}
-            loading={priority ? "eager" : "lazy"}
+            loading="lazy"
+            decoding="async"
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
@@ -167,10 +167,12 @@ function PromoCard({
 
 export default function PromotionsSlider({
   promotions = [],
+  mountAllSlides = true,
 }: {
   promotions?: MarketingPromotion[];
+  mountAllSlides?: boolean;
 }) {
-  const items = promotions;
+  const items = mountAllSlides ? promotions : promotions.slice(0, 1);
 
   if (items.length === 0) {
     return <PromoEmptyState />;
@@ -200,11 +202,9 @@ export default function PromotionsSlider({
         observeParents
         className="promo-swiper swiper-pagination-dark w-full h-full"
       >
-        {items.map((promo, index) => {
+        {items.map((promo) => {
           const target = promoTarget(promo);
-          const card = (
-            <PromoCard promo={promo} priority={index === 0} target={target} />
-          );
+          const card = <PromoCard promo={promo} target={target} />;
 
           return <SwiperSlide key={promo.id}>{card}</SwiperSlide>;
         })}

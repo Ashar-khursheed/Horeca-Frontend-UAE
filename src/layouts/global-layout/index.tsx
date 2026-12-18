@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import type React from "react";
 import { useEffect } from "react";
@@ -8,9 +9,17 @@ import AppInitializer from "@/components/app-initializer";
 import TaxInitializer from "@/components/TaxInitializer";
 import store from "@/store/store";
 import type { ApiCategory } from "@/utils/types";
-import { MobileQuoteFab, QuoteBar } from "@/components/quote-bar";
 import Footer from "../footer";
 import Header from "../header";
+
+const QuoteBar = dynamic(
+  () => import("@/components/quote-bar").then((m) => m.QuoteBar),
+  { ssr: false },
+);
+const MobileQuoteFab = dynamic(
+  () => import("@/components/quote-bar").then((m) => m.MobileQuoteFab),
+  { ssr: false },
+);
 
 function ScrollToTop() {
   const pathname = usePathname();

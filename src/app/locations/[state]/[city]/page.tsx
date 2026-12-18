@@ -7,6 +7,7 @@ import LocationPageClient from "@/features/location/LocationPageClient";
 import type { LocationPageData } from "@/features/location/LocationPageClient";
 import type { RawApiProduct } from "@/components/product-card";
 import { revalidate } from "@/utils";
+import { buildSelfCanonicalUrl, resolveSsrCountryCode } from "@/utils/site-url";
 
 interface PageProps {
   params: Promise<{ state: string; city: string }>;
@@ -119,10 +120,6 @@ function mapApiResponse(d: HorecaPageApiData): LocationPageData {
 
 // ── Metadata ──────────────────────────────────────────────────────────────────
 
-const LOCATION_SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://www.horecastore.ae"
-).replace(/\/$/, "");
-
 function cleanSeoString(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
   const cleaned = value
@@ -146,8 +143,7 @@ function formatSlugLabel(slug: string): string {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { state, city } = await params;
   const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const countryCode =
-    reqHeaders.get("x-country-code") ?? cookieStore.get("hc_cc")?.value ?? "AE";
+  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
   const res = await makeApiCallSSR<HorecaPageResponse>(
     apiUrls.HORECA_PAGE_BY_SLUG(state, city),
     {},
@@ -190,7 +186,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     cleanSeoString(seo?.og_image_url) ??
     cleanSeoString(res.data.banner_url);
 
-  const canonicalUrl = `${LOCATION_SITE_URL}/locations/${state.toLowerCase()}/${city.toLowerCase()}`;
+  const canonicalUrl = buildSelfCanonicalUrl("locations", state, city);
 
   return {
     title,
@@ -216,8 +212,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function LocationCityPage({ params }: PageProps) {
   const { state, city } = await params;
   const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const countryCode =
-    reqHeaders.get("x-country-code") ?? cookieStore.get("hc_cc")?.value ?? "AE";
+  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
   const res = await makeApiCallSSR<HorecaPageResponse>(
     apiUrls.HORECA_PAGE_BY_SLUG(state, city),
     {},

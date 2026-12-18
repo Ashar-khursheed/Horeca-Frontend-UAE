@@ -333,7 +333,6 @@ export const ProductCard = ({
   onAddSuccess,
   onAddedToCart,
 }: ProductCardProps) => {
-  console.log("product", product);
   const locale = useLocale();
   const dispatch = useAppDispatch();
   // const state = useAppSelector((s) => s?.country);
@@ -638,8 +637,10 @@ export const ProductCard = ({
                   alt={product.alt_tags?.[i] || singleAltTag || name}
                   width={400}
                   height={400}
+                  quality={75}
                   priority={aboveFold && i === 0}
                   loading={aboveFold && i === 0 ? "eager" : "lazy"}
+                  decoding="async"
                   className="absolute inset-0 w-full h-full object-contain p-2 transition-opacity duration-500"
                   style={{ opacity: imgIndex === i ? 1 : 0 }}
                   onError={(e) => {

@@ -7,11 +7,32 @@ import {
   getRequestProtocol,
   isLocalHost,
 } from "@/utils/canonical-origin";
+import { STORE_COUNTRY_CODE } from "@/utils/site-url";
 
 const CUSTOMER_PROTECTED_ROUTES = ["/dashboard", "/checkout"];
 const VENDOR_PROTECTED_ROUTES = ["/partner"];
 const AUTH_ROUTES = [ "/forgot-password"];
 const AUTH_MAX_MS = 259200 * 1000; // 72 hours
+const NOINDEX_PREFIXES = [
+  "/checkout",
+  "/cart",
+  "/account",
+  "/dashboard",
+  "/search",
+];
+const BOT_USER_AGENT_RE =
+  /Googlebot|bingbot|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|PerplexityBot|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|PageSpeed|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|Applebot|SemrushBot|AhrefsBot|Screaming Frog|bot\b|crawler|spider/i;
+
+function isNoindexPath(pathname: string): boolean {
+  return NOINDEX_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
+function isCrawlerRequest(request: NextRequest): boolean {
+  const ua = request.headers.get("user-agent") ?? "";
+  return BOT_USER_AGENT_RE.test(ua);
+}
 
 function expireCookie(
   response: NextResponse,
@@ -40,10 +61,6 @@ function clearAuthCookies(
   });
   return response;
 }
-
-// In-memory IP cache — avoids calling ip-api on every request
-const ipCache = new Map<string, { country: string; expires: number }>();
-const IP_CACHE_MS = 10 * 60 * 1000; // 10 minutes
 
 const COUNTRY_QUERY_PARAM = "cc";
 
@@ -88,48 +105,26 @@ function persistCountryOnResponse(
   }
 }
 
-async function resolveCountryCode(request: NextRequest): Promise<string> {
+/**
+ * Resolve country code strictly without Geo-IP auto-switching:
+ * - Crawlers/bots ALWAYS get STORE_COUNTRY_CODE ("AE" on horecastore.ae).
+ * - Explicit `?cc=XX` query param (from the UI country switcher) sets country.
+ * - Explicit user-selected cookie (`hc_cc` WITH `hc_cc_manual=1`) is honored.
+ * - All other SSR and no-cookie requests strictly default to STORE_COUNTRY_CODE ("AE").
+ */
+function resolveCountryCode(request: NextRequest, isBot: boolean): string {
+  if (isBot) return STORE_COUNTRY_CODE;
+
   const queryCountry = request.nextUrl.searchParams.get(COUNTRY_QUERY_PARAM);
   if (isIsoCountry(queryCountry)) return queryCountry.toUpperCase();
 
   const cookieCountry = request.cookies.get("hc_cc")?.value;
   const isManual = request.cookies.get("hc_cc_manual")?.value === "1";
-  if (isManual && cookieCountry) return cookieCountry;
-
-  // 1. CDN headers — zero latency, 100% accurate on production
-  const geoCountry = request.headers.get("x-vercel-ip-country")
-    ?? request.headers.get("cf-ipcountry");
-  if (geoCountry && geoCountry !== "XX") return geoCountry;
-
-  // 2. Cookie check — avoids slow API calls for returning visitors
-  if (cookieCountry) return cookieCountry;
-
-  // 3. Fallback to GeoIP by client IP (only when not localhost)
-  const forwarded = request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip");
-  const userIp    = forwarded?.split(",")[0]?.trim();
-  const isLocalhost = !userIp || userIp === "::1" || userIp === "127.0.0.1";
-
-  if (!isLocalhost && userIp) {
-    const cached = ipCache.get(userIp);
-    if (cached && Date.now() < cached.expires) return cached.country;
-
-    try {
-      // 400ms hard timeout — never block the request more than this
-      const controller = new AbortController();
-      const tid = setTimeout(() => controller.abort(), 400);
-      const res  = await fetch(`http://ip-api.com/json/${userIp}?fields=status,countryCode`, {
-        signal: controller.signal,
-      });
-      clearTimeout(tid);
-      const data = await res.json();
-      if (data.status === "success" && data.countryCode) {
-        ipCache.set(userIp, { country: data.countryCode, expires: Date.now() + IP_CACHE_MS });
-        return data.countryCode;
-      }
-    } catch {}
+  if (isManual && isIsoCountry(cookieCountry ?? null)) {
+    return cookieCountry!.toUpperCase();
   }
 
-  return "US";
+  return STORE_COUNTRY_CODE;
 }
 
 function isPaymentGatewayReturn(request: NextRequest): boolean {
@@ -216,21 +211,33 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
-  // Detect country and pass as request header so SSR reads it in the same request
-  const countryCode   = await resolveCountryCode(request);
+  // Resolve store country without Geo-IP auto-switching and pass as request header.
+  const isBot = isCrawlerRequest(request);
+  const countryCode = resolveCountryCode(request, isBot);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-country-code", countryCode);
   requestHeaders.set("x-pathname", pathname);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
 
+  if (isNoindexPath(pathname)) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+
   const queryCountry = request.nextUrl.searchParams.get(COUNTRY_QUERY_PARAM);
-  const fromQuery = isIsoCountry(queryCountry);
+  const fromQuery = !isBot && isIsoCountry(queryCountry);
   const cookieCountry = request.cookies.get("hc_cc")?.value;
   const isManual =
-    fromQuery || request.cookies.get("hc_cc_manual")?.value === "1";
-  if (fromQuery || cookieCountry !== countryCode) {
-    persistCountryOnResponse(response, hostname, countryCode, isManual);
+    fromQuery || (!isBot && request.cookies.get("hc_cc_manual")?.value === "1");
+
+  if (fromQuery) {
+    persistCountryOnResponse(response, hostname, countryCode, true);
+  } else if (!isBot && !isManual && cookieCountry && cookieCountry !== STORE_COUNTRY_CODE) {
+    // Clear stale auto-detected Geo-IP cookies (e.g. hc_cc=SG/US/IN) so client
+    // JS never reads a foreign currency when the user made no explicit choice.
+    const domain = getAuthCookieDomain(hostname);
+    expireCookie(response, "hc_cc");
+    if (domain) expireCookie(response, "hc_cc", domain);
   }
 
   if (token && !isTokenValid) clearAuthCookies(response, hostname);

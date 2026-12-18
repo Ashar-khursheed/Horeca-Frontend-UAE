@@ -4,7 +4,7 @@ import { SITE_URL } from "@/utils/site-url";
 export const metadata: Metadata = {
   title: "Search | HorecaStore",
   description: "Search commercial kitchen equipment and restaurant supplies at HorecaStore.",
-  robots: { index: false, follow: true },
+  robots: { index: false, follow: false },
   alternates: { canonical: `${SITE_URL}/search` },
 };
 

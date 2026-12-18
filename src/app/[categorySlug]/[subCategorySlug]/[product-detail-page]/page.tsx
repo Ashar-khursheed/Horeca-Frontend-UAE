@@ -9,9 +9,61 @@ import ProductJsonLd from '@/features/product-detail/json-ld-schema'
 import type { NutritionFact, ProductDetailResponse } from '@/features/product-detail/types'
 import { cookies, headers } from 'next/headers'
 import { revalidate } from '@/utils'
-import { buildSelfCanonicalUrl, STORE_COUNTRY_CODE } from '@/utils/site-url'
+import {
+  buildSelfCanonicalUrl,
+  resolveSsrCountryCode,
+  SITE_URL,
+  STORE_COUNTRY_CODE,
+} from '@/utils/site-url'
 import { normalizeProductSchema } from '@/utils/product-schema'
 import { breadcrumbList, cleanTitle, labelFromSlug } from '@/utils/seo-jsonld'
+
+const FALLBACK_OG_IMAGE = `${SITE_URL}/logo.png`
+
+function isValidHttpsImageUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false
+  const trimmed = value.trim()
+  if (!trimmed || /^(undefined|null)$/i.test(trimmed)) return false
+  try {
+    const parsed = new URL(trimmed)
+    if (parsed.protocol !== 'https:') return false
+    const host = parsed.hostname.toLowerCase()
+    if (host === 'localhost' || host === '127.0.0.1' || host === '::1') {
+      return false
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+
+function resolveProductOgImage(
+  seoOgImage: unknown,
+  productImages: unknown,
+): string {
+  if (isValidHttpsImageUrl(seoOgImage)) return seoOgImage.trim()
+
+  const candidates: unknown[] = []
+  if (Array.isArray(productImages)) {
+    candidates.push(...productImages)
+  } else if (productImages && typeof productImages === 'object') {
+    const localized = productImages as { en?: unknown; ar?: unknown }
+    if (Array.isArray(localized.en)) candidates.push(...localized.en)
+    if (Array.isArray(localized.ar)) candidates.push(...localized.ar)
+  }
+
+  for (const item of candidates) {
+    if (isValidHttpsImageUrl(item)) return item.trim()
+    if (item && typeof item === 'object') {
+      const obj = item as { url?: unknown; image?: unknown; src?: unknown }
+      if (isValidHttpsImageUrl(obj.url)) return obj.url.trim()
+      if (isValidHttpsImageUrl(obj.image)) return obj.image.trim()
+      if (isValidHttpsImageUrl(obj.src)) return obj.src.trim()
+    }
+  }
+
+  return FALLBACK_OG_IMAGE
+}
 
 interface PageProps {
   params: Promise<{
@@ -80,10 +132,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const locale = await getLocale()
 
   const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()])
-  const countryCode =
-    reqHeaders.get('x-country-code') ??
-    cookieStore.get('hc_cc')?.value ??
-    'US'
+  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore)
 
   const res = await fetchProduct(productSlug, locale, false, countryCode)
   const product = res?.data
@@ -98,12 +147,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = cleanTitle(seo?.meta_title) || cleanTitle(seo?.title_tag) || product.name || productSlug
   const description = seo?.meta_description || undefined
 
-  const ogTitle = seo?.og_title || seo?.meta_title || undefined
-  const ogDesc = seo?.og_description || seo?.meta_description || undefined
-  const ogImg = seo?.og_image_url && seo.og_image_url !== 'null' && seo.og_image_url !== ''
-    ? seo.og_image_url
-    : undefined
-  const firstImg = product.images?.[0]
+  const ogTitle = seo?.og_title || seo?.meta_title || title || undefined
+  const ogDesc = seo?.og_description || seo?.meta_description || description
+  const resolvedImage = resolveProductOgImage(seo?.og_image_url, product.images)
 
   const canonicalUrl = product.url
     ? buildSelfCanonicalUrl(product.url)
@@ -121,12 +167,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: ogTitle,
       description: ogDesc,
       url: canonicalUrl,
-      images: ogImg
-        ? [{ url: ogImg }]
-        : firstImg
-        ? [{ url: firstImg }]
-        : undefined,
+      images: [{ url: resolvedImage, alt: product.name || title || 'HorecaStore' }],
       type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: ogTitle,
+      description: ogDesc,
+      images: [resolvedImage],
     },
   }
 }
@@ -135,10 +183,7 @@ export default async function ProductDetailSlugPage({ params }: PageProps) {
   const { 'product-detail-page': productSlug, categorySlug, subCategorySlug } = await params
   const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
   const isLoggedIn  = !!cookieStore.get("token")?.value;
-  const countryCode =
-    reqHeaders.get('x-country-code') ??
-    cookieStore.get('hc_cc')?.value ??
-    'US'
+  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore)
   const locale = await getLocale()
 
   const productData = await fetchProduct(productSlug, locale, isLoggedIn, countryCode)

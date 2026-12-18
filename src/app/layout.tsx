@@ -15,6 +15,7 @@ import CustomScriptsRenderer from "@/components/custom-scripts-renderer";
 import CanonicalOrigin from "@/components/canonical-origin";
 import ForceClear from "@/components/force-clear";
 import { revalidate } from "@/utils";
+import { resolveSsrCountryCode, SITE_URL } from "@/utils/site-url";
 import PostHogProvider from "@/components/posthog-provider";
 import { redirect } from "next/navigation";
 import WhatsAppFloat from "@/components/whatsapp-float";
@@ -38,6 +39,7 @@ interface CustomScriptsResponse {
 }
 
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   verification: {
     google: "i5Slm2IXBKQSZSie_4ILsRhWAc_6JkL3oK54tUM76K8",
   },
@@ -56,10 +58,7 @@ export default async function RootLayout({
   // rendering mode but do remove 6 redundant header/cookie reads that used to
   // happen inside every makeApiCallSSR call below.
   const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const countryCode =
-    reqHeaders.get("x-country-code") ??
-    cookieStore.get("hc_cc")?.value ??
-    "US";
+  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
 
   // ── Redirect lookup ────────────────────────────────────────────────────────
   // Skip app feature routes — their paths embed per-session/dynamic tokens

@@ -6,7 +6,7 @@ import { apiUrls } from "@/apis/api-endpoint";
 import { productDetailRevalidate } from "@/utils";
 import BrandDetailFeature, { type BrandDetailResponse } from "@/features/brand-detail";
 import ProductJsonLd from "@/features/product-detail/json-ld-schema";
-import { buildSelfCanonicalUrl } from "@/utils/site-url";
+import { buildSelfCanonicalUrl, resolveSsrCountryCode } from "@/utils/site-url";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -15,8 +15,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const countryCode =
-    reqHeaders.get("x-country-code") ?? cookieStore.get("hc_cc")?.value ?? "US";
+  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
   const data = await makeApiCallSSR<BrandDetailResponse>(
     apiUrls.BRAND_BY_SLUG(slug),
     {},
@@ -58,8 +57,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function BrandDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const countryCode =
-    reqHeaders.get("x-country-code") ?? cookieStore.get("hc_cc")?.value ?? "US";
+  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
   const data = await makeApiCallSSR<BrandDetailResponse>(
     apiUrls.BRAND_BY_SLUG(slug),
     { page: 1 },

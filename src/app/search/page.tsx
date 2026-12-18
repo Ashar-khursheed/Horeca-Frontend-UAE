@@ -1,6 +1,6 @@
 import SearchFeature from "@/features/search";
 import { toSearchSuggestions, type NlpSearchResponse } from "@/utils/adapt-nlp-search";
-import { SITE_URL } from "@/utils/site-url";
+import { resolveSsrCountryCode, SITE_URL } from "@/utils/site-url";
 import type { SearchSuggestions } from "@/utils/types";
 import { Metadata } from "next";
 import { cookies, headers } from "next/headers";
@@ -24,13 +24,13 @@ interface PageProps {
 export const metadata: Metadata = {
   title: "Search | HorecaStore",
   description: "Search commercial kitchen equipment and restaurant supplies at HorecaStore.",
-  robots: { index: false, follow: true },
+  robots: { index: false, follow: false },
   alternates: { canonical: `${SITE_URL}/search` },
 };
 
 async function getCountryCode(): Promise<string> {
   const [reqHeaders, cookieStore] = await Promise.all([headers(), cookies()]);
-  return reqHeaders.get("x-country-code") ?? cookieStore.get("hc_cc")?.value ?? "US";
+  return resolveSsrCountryCode(reqHeaders, cookieStore);
 }
 
 async function fetchSearchResults(

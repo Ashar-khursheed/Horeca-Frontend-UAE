@@ -2,11 +2,14 @@
 
 import posthog from "posthog-js";
 import { PostHogProvider as PHProvider, usePostHog } from "posthog-js/react";
-import { useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
 
-if (typeof window !== "undefined") {
+let posthogInitialized = false;
+
+function initPostHog() {
+  if (posthogInitialized || typeof window === "undefined") return;
+  posthogInitialized = true;
   posthog.init("phc_DnY5qqJkLgz2xgVBAtJQcsNygyHn6FgJXFnzgerUfJ97", {
     api_host: "https://us.i.posthog.com",
     person_profiles: "identified_only",
@@ -18,16 +21,15 @@ if (typeof window !== "undefined") {
   });
 }
 
-function PageViewTracker() {
+function PageViewTracker({ ready }: { ready: boolean }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const ph = usePostHog();
 
   useEffect(() => {
-    const url =
-      pathname + (searchParams.toString() ? `?${searchParams.toString()}` : "");
+    if (!ready) return;
     ph.capture("$pageview", { $current_url: window.location.href });
-  }, [pathname, searchParams, ph]);
+  }, [ready, pathname, searchParams, ph]);
 
   return null;
 }
@@ -37,10 +39,39 @@ export default function PostHogProvider({
 }: {
   children: React.ReactNode;
 }) {
+  const [ready, setReady] = useState(posthogInitialized);
+
+  useEffect(() => {
+    if (posthogInitialized) {
+      setReady(true);
+      return;
+    }
+
+    const start = () => {
+      initPostHog();
+      setReady(true);
+    };
+
+    const schedule = () => {
+      if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(start, { timeout: 3000 });
+      } else {
+        setTimeout(start, 2000);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      schedule();
+    } else {
+      window.addEventListener("load", schedule, { once: true });
+      return () => window.removeEventListener("load", schedule);
+    }
+  }, []);
+
   return (
     <PHProvider client={posthog}>
       <Suspense fallback={null}>
-        <PageViewTracker />
+        <PageViewTracker ready={ready} />
       </Suspense>
       {children}
     </PHProvider>

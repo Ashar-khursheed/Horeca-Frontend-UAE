@@ -7,7 +7,7 @@ import type { FeaturedCategory } from "@/utils/types";
 import type { MarketingPromotion } from "@/features/home/hero-banner/promotions-slider";
 import { cookies, headers } from "next/headers";
 import { revalidate } from "@/utils";
-import { SITE_URL } from "@/utils/site-url";
+import { resolveSsrCountryCode, SITE_URL } from "@/utils/site-url";
 import { HOME_SCHEMA } from "@/data/seo/home-schema";
 
 export const metadata: Metadata = {
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: `${SITE_URL}/images/logo/11_Sep_2025_logo.png`,
+        url: `${SITE_URL}/logo.png`,
         alt: "HorecaStore",
       },
     ],
@@ -38,15 +38,12 @@ export const metadata: Metadata = {
 export default async function Page() {
   // ── Single dynamic read for the entire page ──────────────────────────────────
   // Reading cookies() and headers() here (once) is enough to opt this page into
-  // dynamic rendering. Passing these dasdasda values explicitly to makeApiCallSSR means
+  // dynamic rendering. Passing these values explicitly to makeApiCallSSR means
   // those helpers never call cookies()/headers() themselves — no redundant reads.
   const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
   const token       = cookieStore.get("token")?.value?.trim() ?? null;
   const isLoggedIn  = !!token;
-  const countryCode =
-    reqHeaders.get("x-country-code") ??
-    cookieStore.get("hc_cc")?.value ??
-    "US";
+  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
 
   const [
     slider1,

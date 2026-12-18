@@ -47,6 +47,11 @@ export function getCanonicalHostname(hostname: string): string {
     return bare;
   }
 
+  // Production UAE storefront MUST always canonicalize to www.horecastore.ae.
+  if (bare === "horecastore.ae") {
+    return "www.horecastore.ae";
+  }
+
   const configured = getConfiguredCanonicalHost();
   if (configured && getBareHostname(configured) === bare) {
     return configured;

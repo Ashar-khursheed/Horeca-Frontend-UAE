@@ -15,7 +15,7 @@ import {
   titleFromSlug,
   type SaleLandingResponse,
 } from "@/features/sale/sale-landing";
-import { SITE_URL } from "@/utils/site-url";
+import { resolveSsrCountryCode, SITE_URL } from "@/utils/site-url";
 
 export const dynamic = "force-dynamic";
 
@@ -38,12 +38,7 @@ interface PageProps {
 
 async function getCountryCode() {
   const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  return (
-    reqHeaders.get("x-country-code") ??
-    cookieStore.get("hc_cc")?.value ??
-    process.env.NEXT_PUBLIC_FORCE_COUNTRY ??
-    "AE"
-  );
+  return resolveSsrCountryCode(reqHeaders, cookieStore);
 }
 
 async function fetchLanding(

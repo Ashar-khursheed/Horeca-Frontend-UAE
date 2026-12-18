@@ -356,6 +356,7 @@ export default function SearchBar() {
                             alt={p.name.en}
                             width={62}
                             height={62}
+                            loading="lazy"
                             className="w-full h-full object-contain"
                             onClick={() => { setSearchFocused(false); router.push(productHref(p)); }}
                           />

@@ -3,7 +3,9 @@
 import HeaderCountrySelect from "@/layouts/header/country-select";
 import { useAppSelector } from "@/store/hooks";
 import { useCartId } from "@/utils/cartId";
+import { isManualCountry } from "@/utils/country";
 import { useLocationData } from "@/utils/locationStorage";
+import { STORE_COUNTRY_NAME } from "@/utils/site-url";
 import { Globe, Heart, Home, ShoppingCart, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -37,7 +39,8 @@ export default function BottomNav() {
   );
 
   const accountHref = isLoggedIn ? "/dashboard" : "/login";
-  const countryLabel = location?.country || "Country";
+  const countryLabel =
+    (isManualCountry() ? location?.country : null) || STORE_COUNTRY_NAME;
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);

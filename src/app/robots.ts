@@ -2,9 +2,10 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/utils/site-url";
 
 const privateDisallow = [
-  "/admin/", "/backend/", "/dashboard/",
-  "/account/", "/my-account/", "/login/", "/register/", "/wishlist/",
-  "/cart/", "/carts/", "/checkout/", "/orders/", "/payment/",
+  "/admin/", "/backend/", "/dashboard", "/dashboard/",
+  "/account", "/account/", "/my-account/", "/login/", "/register/", "/wishlist/",
+  "/cart", "/cart/", "/carts/", "/checkout", "/checkout/", "/orders/", "/payment/",
+  "/search", "/search/",
   "/cgi-bin/", "/tmp/", "/private/", "/scripts/", "/test/", "/staging/",
   "/tracking/", "/cdn/shop/files/", "/meta.json",
 ];
@@ -27,13 +28,13 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: privateDisallow,
       },
-      { userAgent: "googlebot-image", allow: "/" },
-      { userAgent: "Googlebot-News", allow: "/" },
-      { userAgent: "Googlebot-Video", allow: "/" },
-      { userAgent: "googlebot-mobile", allow: "/" },
-      { userAgent: "Googlebot-Smartphone", allow: "/" },
-      { userAgent: "Google-InspectionTool", allow: "/" },
-      { userAgent: "Google-Extended", allow: "/" },
+      { userAgent: "googlebot-image", allow: "/", disallow: privateDisallow },
+      { userAgent: "Googlebot-News", allow: "/", disallow: privateDisallow },
+      { userAgent: "Googlebot-Video", allow: "/", disallow: privateDisallow },
+      { userAgent: "googlebot-mobile", allow: "/", disallow: privateDisallow },
+      { userAgent: "Googlebot-Smartphone", allow: "/", disallow: privateDisallow },
+      { userAgent: "Google-InspectionTool", allow: "/", disallow: privateDisallow },
+      { userAgent: "Google-Extended", allow: "/", disallow: privateDisallow },
 
       // AI crawlers — allow all
       { userAgent: "GPTBot", allow: "/" },
