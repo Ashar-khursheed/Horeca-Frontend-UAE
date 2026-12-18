@@ -233,7 +233,7 @@ const CategoryAccordion = ({
                   {brand.label}
                 </Link>
               ))
-            : category.children?.slice(0, 4).map((child) => (
+            : category.children?.slice(0, 4).filter((child) => child.slug).map((child) => (
                 <Link
                   key={child.id}
                   href={`/${category.slug}/${child.slug}`}
@@ -413,7 +413,7 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
               <div className="block md:hidden ">
                 {/* Mobile CTA Buttons */}
                 <a
-                  href="tel:+18664467322"
+                  href="tel:+971800467322"
                   className="bg-[#186737] relative top-2.5 p-2.5 text-white 2xl:px-4 px-2.5 2xl:py-3 py-1.5 rounded  2xl:text-[14px] text-[12px] "
                 >
                   Talk to Our Expert Now
@@ -451,7 +451,7 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
                           </Link>
                         </li>
                       ))
-                    : cat.children?.slice(0, 4).map((child) => (
+                    : cat.children?.slice(0, 4).filter((child) => child.slug).map((child) => (
                         <li key={child.id}>
                           <Link
                             href={`/${cat.slug}/${child.slug}`}
@@ -579,7 +579,7 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
                       Phone
                     </p>
                     <a
-                      href="tel:+18664467322"
+                      href="tel:+971800467322"
                       className="text-[13px] text-gray-700 hover:text-[#186737] transition-colors font-medium"
                     >
                       800-467-322

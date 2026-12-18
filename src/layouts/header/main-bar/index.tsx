@@ -407,27 +407,38 @@ export default function NavigationStatic({
                 className="relative hidden xl:block shrink-0"
                 ref={contactRef}
               >
-                <button
-                  onMouseDown={(e) => e.stopPropagation()}
-                  onClick={() => setShowContact((v) => !v)}
+                <div
                   className={`flex items-center gap-1 xl:gap-1.5 border rounded-full px-2 xl:px-2.5 2xl:px-3 h-10 transition-colors group   ${showContact ? "border-[#186737]" : "border-gray-200 hover:border-[#186737]"}`}
                 >
-                  <div className="w-6 h-6 rounded-full bg-[#186737]/10 flex items-center justify-center shrink-0">
-                    <Phone size={12} className="text-[#186737]" />
-                  </div>
-                  <div className="flex flex-col items-start">
-                    <span className="text-[10px] text-gray-400 leading-none">
-                      Call Us
-                    </span>
-                    <span className="text-[10px] xl:text-[11px] 2xl:text-xs font-semibold text-green-900 leading-tight group-hover:text-[#186737] transition-colors">
-                      800-467-322
-                    </span>
-                  </div>
-                  <ChevronDown
-                    size={12}
-                    className={`text-gray-400 transition-transform duration-200 ${showContact ? "rotate-180 text-[#186737]" : ""}`}
-                  />
-                </button>
+                  <a
+                    href="tel:+971800467322"
+                    className="flex items-center gap-1 xl:gap-1.5"
+                  >
+                    <div className="w-6 h-6 rounded-full bg-[#186737]/10 flex items-center justify-center shrink-0">
+                      <Phone size={12} className="text-[#186737]" />
+                    </div>
+                    <div className="flex flex-col items-start">
+                      <span className="text-[10px] text-gray-400 leading-none">
+                        Call Us
+                      </span>
+                      <span className="text-[10px] xl:text-[11px] 2xl:text-xs font-semibold text-green-900 leading-tight group-hover:text-[#186737] transition-colors">
+                        800-467-322
+                      </span>
+                    </div>
+                  </a>
+                  <button
+                    type="button"
+                    aria-label="More contact options"
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onClick={() => setShowContact((v) => !v)}
+                    className="flex items-center"
+                  >
+                    <ChevronDown
+                      size={12}
+                      className={`text-gray-400 transition-transform duration-200 ${showContact ? "rotate-180 text-[#186737]" : ""}`}
+                    />
+                  </button>
+                </div>
 
                 {showContact && (
                   <div
@@ -464,7 +475,7 @@ export default function NavigationStatic({
                     {/* Action buttons */}
                     <div className="flex  border-gray-100s  w-[80%] mx-auto ">
                       <a
-                        href="tel:+18664467322"
+                        href="tel:+971800467322"
                         className="flex-1 flex flex-col items-center gap-1.5 py-3 hover:bg-[#f8fdf9] transition-colors group border-gray-100"
                       >
                         <div className="w-9 h-9 rounded-full bg-[#186737]/10 flex items-center justify-center group-hover:bg-[#186737] transition-colors">
@@ -602,7 +613,7 @@ export default function NavigationStatic({
               <div className="flex xl:hidden items-center gap-1">
                 {/* Mobile cart icon */}
                 <Link
-                  href={"/cart"}
+                  href="/cart"
                   aria-label={cartCount > 0 ? `Cart (${cartLabel})` : "Cart"}
                   className="relative w-9 h-9 sm:flex hidden items-center justify-center rounded-[7px] text-gray-600 hover:bg-gray-100 transition-colors"
                 >
@@ -617,7 +628,7 @@ export default function NavigationStatic({
                   )}
                 </Link>
                 <Link
-                  href={"/wishlist"}
+                  href="/wishlist"
                   aria-label={wishlistCount > 0 ? `Wishlist (${wishlistCount})` : "Wishlist"}
                   className="relative w-9 h-9 sm:flex hidden items-center justify-center rounded-[7px] text-gray-600 hover:bg-gray-100 transition-colors"
                 >
