@@ -457,13 +457,13 @@ const HeaderMenu = ({ navItemData }: { navItemData: unknown[] }) => {
                     )}
                   </Link>
                 ))}
-                <Link
+                {/* <Link
                   href="/business"
                   onClick={closeNow}
                   className="text-white cursor-pointer relative flex items-center shrink-0 md:text-[15px] lg:text-[14px] text-xs whitespace-nowrap font-semibold hover:font-bold"
                 >
                   Shop by Business
-                </Link>
+                </Link> */}
               </div>
               {/* Right arrow */}
               {showRightArrow && (

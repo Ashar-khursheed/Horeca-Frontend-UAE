@@ -33,7 +33,7 @@ interface LinkItem {
 const QUICK_LINKS: LinkItem[] = [
   { label: "About Us", href: "/pages/about-us" },
   { label: "Starting a Restaurant?", href: "/starting-a-restaurant" },
-  { label: "Shop by Business", href: "/business" },
+  // { label: "Shop by Business", href: "/business" },
   // {
   //   label: "Financing Options",
   //   href: "#",
@@ -353,7 +353,7 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
               </div>
               <div className="md:flex hidden flex-row flex-wrap items-center justify-center gap-4">
                 <a
-                  href="tel:+97142245818"
+                  href="tel:800467322"
                   className="flex items-center gap-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-black px-5 py-3 rounded-[7px] transition-all duration-200"
                 >
                   <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
@@ -364,12 +364,12 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
                       Call Us
                     </p>
                     <p className="text-black font-semibold text-base">
-                      +971 4 224 5818
+                      800-467-322
                     </p>
                   </div>
                 </a>
                 <a
-                  href="https://wa.me/971555915143"
+                  href="https://wa.me/800467322"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-black px-5 py-3 rounded-[7px] transition-all duration-200"
@@ -389,7 +389,7 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
                       WhatsApp
                     </p>
                     <p className="text-black font-semibold text-base">
-                      +971 55 591 5143
+                      800-467-322
                     </p>
                   </div>
                 </a>
