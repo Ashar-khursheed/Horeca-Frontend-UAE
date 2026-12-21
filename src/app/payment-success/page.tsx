@@ -882,7 +882,7 @@ export default function PaymentSuccessPage() {
                 <div className="grid grid-cols-1 gap-2">
                   {[
                     // { Icon: MessageCircle, label: "Live Chat", href: "/pages/contact-us" },
-                    { Icon: Phone, label: "Call Us", href: "tel:+971800467322" },
+                    { Icon: Phone, label: "Call Us", href: "tel:800467322" },
                   ].map(({ Icon, label, href }) => (
                     <Link
                       key={label}

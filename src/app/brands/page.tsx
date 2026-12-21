@@ -27,6 +27,17 @@ interface Brand {
   is_featured: boolean;
 }
 
+function httpUrl(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const url = value.trim();
+  return /^https?:\/\//i.test(url) ? url : "";
+}
+
+/** Thumbnails sit on a private S3 bucket (403). Public logos are on CloudFront. */
+function brandImageSrc(brand: ApiBrand): string {
+  return httpUrl(brand.logo) || httpUrl(brand.thumbnail?.en);
+}
+
 export default function BrandsPage() {
   const [search, setSearch] = useState("");
   const [activeLetter, setActiveLetter] = useState("");
@@ -43,8 +54,8 @@ export default function BrandsPage() {
           .map((b) => ({
             id: b.id,
             name: b.name?.en ?? "",
-            image: b.thumbnail?.en ?? b.logo ?? "",
-            slug: b.slug ?? String(b.id),
+            image: brandImageSrc(b),
+            slug: b.slug?.trim() || String(b.id),
             is_featured: b.is_featured,
           }))
           .filter((b) => b.name)
@@ -270,7 +281,7 @@ function BrandCard({ brand }: { brand: Brand }) {
               src={brand.image}
               alt={brand.name}
               onError={() => setImgError(true)}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              className="w-full h-full object-contain p-4 bg-white group-hover:scale-105 transition-transform duration-500"
             />
           )}
           {brand.is_featured && (

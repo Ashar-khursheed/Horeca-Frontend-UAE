@@ -28,7 +28,7 @@ function uaeHomeSchema() {
         contactPoint: [
           {
             "@type": "ContactPoint",
-            telephone: "+971-800-467322",
+            telephone: "800467322",
             contactType: "sales",
             areaServed: "AE",
             availableLanguage: ["English", "Arabic"],
