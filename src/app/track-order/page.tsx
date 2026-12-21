@@ -1035,7 +1035,7 @@ function OrderDetail({ order, onReset }: { order: ApiTrackingOrder; onReset: () 
                 Chat Now
               </button>
               <a
-                href="tel:+971800467322"
+                href="tel:800467322"
                 className="flex items-center justify-center gap-1.5 py-2.5 rounded-[7px] border border-[#186737] text-[#186737] text-xs font-semibold hover:bg-[#f0f9f4] transition-colors"
               >
                 <Phone size={13} />

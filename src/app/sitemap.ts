@@ -14,5 +14,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE}/pages/about-us`,        priority: 0.6, changeFrequency: "monthly" },
     { url: `${SITE}/pages/contact-us`,      priority: 0.7, changeFrequency: "monthly" },
     { url: `${SITE}/starting-a-restaurant`, priority: 0.7, changeFrequency: "monthly" },
+    { url: `${SITE}/business`,              priority: 0.8, changeFrequency: "monthly" },
   ];
 }

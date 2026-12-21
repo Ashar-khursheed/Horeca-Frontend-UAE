@@ -411,7 +411,7 @@ export default function NavigationStatic({
                   className={`flex items-center gap-1 xl:gap-1.5 border rounded-full px-2 xl:px-2.5 2xl:px-3 h-10 transition-colors group   ${showContact ? "border-[#186737]" : "border-gray-200 hover:border-[#186737]"}`}
                 >
                   <a
-                    href="tel:+971800467322"
+                    href="tel:800467322"
                     className="flex items-center gap-1 xl:gap-1.5"
                   >
                     <div className="w-6 h-6 rounded-full bg-[#186737]/10 flex items-center justify-center shrink-0">
@@ -475,7 +475,7 @@ export default function NavigationStatic({
                     {/* Action buttons */}
                     <div className="flex  border-gray-100s  w-[80%] mx-auto ">
                       <a
-                        href="tel:+971800467322"
+                        href="tel:800467322"
                         className="flex-1 flex flex-col items-center gap-1.5 py-3 hover:bg-[#f8fdf9] transition-colors group border-gray-100"
                       >
                         <div className="w-9 h-9 rounded-full bg-[#186737]/10 flex items-center justify-center group-hover:bg-[#186737] transition-colors">

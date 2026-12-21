@@ -33,6 +33,7 @@ interface LinkItem {
 const QUICK_LINKS: LinkItem[] = [
   { label: "About Us", href: "/pages/about-us" },
   { label: "Starting a Restaurant?", href: "/starting-a-restaurant" },
+  { label: "Shop by Business", href: "/business" },
   // {
   //   label: "Financing Options",
   //   href: "#",
@@ -413,7 +414,7 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
               <div className="block md:hidden ">
                 {/* Mobile CTA Buttons */}
                 <a
-                  href="tel:+971800467322"
+                  href="tel:800467322"
                   className="bg-[#186737] relative top-2.5 p-2.5 text-white 2xl:px-4 px-2.5 2xl:py-3 py-1.5 rounded  2xl:text-[14px] text-[12px] "
                 >
                   Talk to Our Expert Now
@@ -579,7 +580,7 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
                       Phone
                     </p>
                     <a
-                      href="tel:+971800467322"
+                      href="tel:800467322"
                       className="text-[13px] text-gray-700 hover:text-[#186737] transition-colors font-medium"
                     >
                       800-467-322
