@@ -5,11 +5,14 @@ import { makeApiCallSSR } from "@/apis/ssr-fetch";
 import { apiUrls } from "@/apis/api-endpoint";
 import type { ApiCategory, ApiCategoryPage } from "@/utils/types";
 import type { ApiBrand } from "@/components/brands-section";
-import { cookies, headers } from "next/headers";
-import { revalidate } from "@/utils";
-import { buildSelfCanonicalUrl, resolveSsrCountryCode } from "@/utils/site-url";
+import { buildSelfCanonicalUrl, STORE_COUNTRY_CODE } from "@/utils/site-url";
 import { breadcrumbList, labelFromSlug } from "@/utils/seo-jsonld";
 import ProductJsonLd from "@/features/product-detail/json-ld-schema";
+
+export const revalidate = 300;
+export async function generateStaticParams() {
+  return [];
+}
 
 
 interface PageProps {
@@ -20,14 +23,12 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { categorySlug } = await params;
-
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
+  const countryCode = STORE_COUNTRY_CODE;
 
   const res = await makeApiCallSSR<{ success: boolean; data: ApiCategoryPage }>(
     apiUrls.MAIN_CATEGPRY_PAGES(categorySlug),
     {},
-    { revalidate: revalidate, countryCode },
+    { revalidate: 300, countryCode },
   );
 
   // Same existence rule as the page below. Throwing notFound() here keeps a
@@ -38,7 +39,7 @@ export async function generateMetadata({
     const navigationRes = await makeApiCallSSR<{ success: boolean; data: ApiCategory[] }>(
       apiUrls.NavigationAPI,
       { slug: categorySlug, with_parent: false },
-      { revalidate: revalidate, countryCode },
+      { revalidate: 300, countryCode },
     );
     if (!navigationRes?.data?.length) notFound();
   }
@@ -84,24 +85,22 @@ export async function generateMetadata({
 
 export default async function CategorySlugPage({ params }: PageProps) {
   const { categorySlug } = await params;
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const isLoggedIn  = !!cookieStore.get("token")?.value;
-  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
+  const countryCode = STORE_COUNTRY_CODE;
   const [navigationRes, categoryPageRes, brandsRes] = await Promise.all([
     makeApiCallSSR<{ success: boolean; data: ApiCategory[] }>(
       apiUrls.NavigationAPI,
       { slug: categorySlug, with_parent: false },
-      { revalidate: revalidate, countryCode },
+      { revalidate: 300, countryCode },
     ),
     makeApiCallSSR<{ success: boolean; data: ApiCategoryPage }>(
       apiUrls.MAIN_CATEGPRY_PAGES(categorySlug),
       {},
-      { revalidate: revalidate, withAuth: isLoggedIn, countryCode },
+      { revalidate: 300, countryCode },
     ),
     makeApiCallSSR<{ success: boolean; data: ApiBrand[] }>(
       apiUrls.BRANDS,
       { category_id: categorySlug },
-      { revalidate: revalidate, countryCode },
+      { revalidate: 300, countryCode },
     ),
   ]);
 

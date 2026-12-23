@@ -6,7 +6,7 @@ import BlogListClient from "./BlogListClient";
 import ProductJsonLd from "@/features/product-detail/json-ld-schema";
 import { BLOG_SEO, BLOG_SCHEMA } from "@/data/seo/blog-seo";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export interface BlogCategory {
   id: number;
@@ -36,7 +36,7 @@ export default async function BlogPage() {
   const categories = await makeApiCallSSR<BlogCategory[]>(
     apiUrls.BLOG_CATEGORIES_WITH_BLOGS,
     { lang: "en" },
-    { revalidate: 60 }
+    { revalidate: 3600 }
   );
 
   return (

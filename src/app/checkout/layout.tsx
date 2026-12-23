@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { STATIC_SEO } from "@/data/seo/static-pages-seo";
 import PaymentAuthRestore from "./payment-auth-restore";
 
+export const dynamic = "force-dynamic";
+
 const s = STATIC_SEO.checkout;
 
 export const metadata: Metadata = {

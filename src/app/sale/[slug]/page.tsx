@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { makeApiCallSSR } from "@/apis/ssr-fetch";
 import ProductJsonLd from "@/features/product-detail/json-ld-schema";
@@ -15,9 +14,9 @@ import {
   titleFromSlug,
   type SaleLandingResponse,
 } from "@/features/sale/sale-landing";
-import { resolveSsrCountryCode, SITE_URL } from "@/utils/site-url";
+import { SITE_URL, STORE_COUNTRY_CODE } from "@/utils/site-url";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -37,8 +36,7 @@ interface PageProps {
 }
 
 async function getCountryCode() {
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  return resolveSsrCountryCode(reqHeaders, cookieStore);
+  return STORE_COUNTRY_CODE;
 }
 
 async function fetchLanding(

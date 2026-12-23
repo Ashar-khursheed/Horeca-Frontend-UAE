@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { getLocale } from 'next-intl/server'
 import { notFound, redirect } from 'next/navigation'
 
 import { apiUrls } from '@/apis/api-endpoint'
@@ -7,16 +6,18 @@ import { makeApiCallSSR } from '@/apis/ssr-fetch'
 import ProductDetailPage from '@/features/product-detail'
 import ProductJsonLd from '@/features/product-detail/json-ld-schema'
 import type { NutritionFact, ProductDetailResponse } from '@/features/product-detail/types'
-import { cookies, headers } from 'next/headers'
-import { revalidate } from '@/utils'
 import {
   buildSelfCanonicalUrl,
-  resolveSsrCountryCode,
   SITE_URL,
   STORE_COUNTRY_CODE,
 } from '@/utils/site-url'
 import { normalizeProductSchema } from '@/utils/product-schema'
 import { breadcrumbList, cleanTitle, labelFromSlug } from '@/utils/seo-jsonld'
+
+export const revalidate = 300
+export async function generateStaticParams() {
+  return []
+}
 
 const FALLBACK_OG_IMAGE = `${SITE_URL}/logo.png`
 
@@ -129,10 +130,8 @@ async function fetchNutritionFacts(productId: number, locale: string, withAuth: 
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { 'product-detail-page': productSlug, categorySlug, subCategorySlug } = await params
-  const locale = await getLocale()
-
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()])
-  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore)
+  const locale = 'en'
+  const countryCode = STORE_COUNTRY_CODE
 
   const res = await fetchProduct(productSlug, locale, false, countryCode)
   const product = res?.data
@@ -181,10 +180,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProductDetailSlugPage({ params }: PageProps) {
   const { 'product-detail-page': productSlug, categorySlug, subCategorySlug } = await params
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const isLoggedIn  = !!cookieStore.get("token")?.value;
-  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore)
-  const locale = await getLocale()
+  const isLoggedIn = false
+  const countryCode = STORE_COUNTRY_CODE
+  const locale = 'en'
 
   const productData = await fetchProduct(productSlug, locale, isLoggedIn, countryCode)
 

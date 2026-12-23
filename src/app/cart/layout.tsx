@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { STATIC_SEO } from "@/data/seo/static-pages-seo";
 
+export const dynamic = "force-dynamic";
+
 const s = STATIC_SEO.cart;
 
 export const metadata: Metadata = {

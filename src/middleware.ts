@@ -246,7 +246,11 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)",],
+  // Skip static assets, Next internals, API routes, sitemaps, and robots.txt
+  // so they never invoke Amplify middleware compute.
+  matcher: [
+    "/((?!api|_next/static|_next/image|_next|_vercel|favicon\\.ico|robots\\.txt|sitemap\\.xml|sitemap-index\\.xml|sitemap-files|.*\\..*).*)",
+  ],
 };
 
 // export const config = {

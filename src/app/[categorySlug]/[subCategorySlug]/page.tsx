@@ -8,11 +8,11 @@ import {
   InnerCategoryPageResponse,
   ProductsListingResponse,
 } from "@/utils/types";
-import { cookies, headers } from "next/headers";
 import ProductJsonLd from "@/features/product-detail/json-ld-schema";
-import { revalidate } from "@/utils";
-import { buildSelfCanonicalUrl, resolveSsrCountryCode } from "@/utils/site-url";
+import { buildSelfCanonicalUrl, STORE_COUNTRY_CODE } from "@/utils/site-url";
 import { breadcrumbList, labelFromSlug } from "@/utils/seo-jsonld";
+
+export const revalidate = 300;
 
 
 
@@ -51,14 +51,13 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { categorySlug, subCategorySlug } = await params;
 
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
+  const countryCode = STORE_COUNTRY_CODE;
 
   const res = await makeApiCallSSR<InnerCategoryPageResponse>(
     apiUrls.INNER_CATEGORY_PAGES_WITH_FILTER,
     {},
     {
-      revalidate: revalidate,
+      revalidate: 300,
       method: "POST",
       body: buildFilterBody(subCategorySlug),
       countryCode,
@@ -121,9 +120,7 @@ export default async function SubCategorySlugPage({
   params,
   searchParams,
 }: PageProps) {
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const isLoggedIn = !!cookieStore.get("token")?.value;
-  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
+  const countryCode = STORE_COUNTRY_CODE;
   const { categorySlug, subCategorySlug } = await params;
   const {
     parent,
@@ -239,13 +236,13 @@ export default async function SubCategorySlugPage({
     makeApiCallSSR<{ success: boolean; data: ApiCategory[] }>(
       apiUrls.NavigationAPI,
       { slug: categorySlug, with_parent: false },
-      { revalidate: revalidate, withAuth: isLoggedIn, countryCode },
+      { revalidate: 300, countryCode },
     ),
     makeApiCallSSR<InnerCategoryPageResponse>(
       apiUrls.INNER_CATEGORY_PAGES_WITH_FILTER,
-      { withAuth: isLoggedIn },
+      {},
       {
-        revalidate: revalidate,
+        revalidate: 300,
         method: "POST",
         body: filtersBody,
         countryCode,
@@ -253,9 +250,9 @@ export default async function SubCategorySlugPage({
     ),
     makeApiCallSSR<ProductsListingResponse>(
       apiUrls.PRODUCTS_LISTING,
-      { withAuth: isLoggedIn },
+      {},
       {
-        revalidate: revalidate,
+        revalidate: 300,
         method: "POST",
         body: productsBody,
         countryCode,

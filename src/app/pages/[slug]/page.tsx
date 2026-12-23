@@ -3,7 +3,11 @@ import { notFound } from "next/navigation";
 import { makeApiCallSSR } from "@/apis/ssr-fetch";
 import { PolicyPageContent } from "./content";
 import { buildSelfCanonicalUrl } from "@/utils/site-url";
-import { revalidate } from "@/utils";
+
+export const revalidate = 3600;
+export async function generateStaticParams() {
+  return [];
+}
 
 // ─── Shared types (imported by content.tsx) ───────────────────────────────────
 

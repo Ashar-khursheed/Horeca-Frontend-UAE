@@ -16,7 +16,7 @@ export default async function ShopByCategories() {
   const res = await makeApiCallSSR<{ data: HomeCategoryItem[] }>(
     "frontend-categories",
     { category_type: "home" },
-    { revalidate: 60 },
+    { revalidate: 300 },
   );
   const categories = res?.data ?? [];
 

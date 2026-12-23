@@ -3,9 +3,8 @@ import { makeApiCallSSR } from "@/apis/ssr-fetch";
 import GlobalLayout from "@/layouts/global-layout";
 import type { ApiCategory } from "@/utils/types";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
 import NextTopLoader from "nextjs-toploader";
-import { cookies, headers } from "next/headers";
+import enMessages from "../../messages/en.json";
 
 import { WebVitals } from "@/components/web-vitals/web-vitals";
 import "./globals.css";
@@ -14,10 +13,8 @@ import GlobalPrefetch from "@/components/global-prefetch";
 import CustomScriptsRenderer from "@/components/custom-scripts-renderer";
 import CanonicalOrigin from "@/components/canonical-origin";
 import ForceClear from "@/components/force-clear";
-import { revalidate } from "@/utils";
-import { resolveSsrCountryCode, SITE_URL } from "@/utils/site-url";
+import { SITE_URL, STORE_COUNTRY_CODE } from "@/utils/site-url";
 import PostHogProvider from "@/components/posthog-provider";
-import { redirect } from "next/navigation";
 import WhatsAppFloat from "@/components/whatsapp-float";
 
 interface CustomScript {
@@ -49,59 +46,25 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const locale = await getLocale();
-  const messages = await getMessages();
-  const isRTL = locale === "ar";
-
-  // Read country code ONCE for the layout — the getLocale() call above already
-  // makes this layout dynamic, so these extra reads cost nothing in terms of
-  // rendering mode but do remove 6 redundant header/cookie reads that used to
-  // happen inside every makeApiCallSSR call below.
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
-
-  // ── Redirect lookup ────────────────────────────────────────────────────────
-  // Skip app feature routes — their paths embed per-session/dynamic tokens
-  // (e.g. /cart/<generated-guest-id>) that will never match a configured
-  // CMS redirect, so looking them up just wastes an uncacheable backend call
-  // on every single visit.
-  const NO_REDIRECT_LOOKUP_PREFIXES = [
-    "/cart",
-    "/checkout",
-    "/payment",
-    "/wishlist",
-    "/track-order",
-    "/create-quotation",
-    "/dashboard",
-    "/login",
-    "/register",
-    "/forgot-password",
-    "/search",
-  ];
-  const pathname = reqHeaders.get("x-pathname");
-  const skipRedirectLookup =
-    !pathname ||
-    pathname === "/" ||
-    NO_REDIRECT_LOOKUP_PREFIXES.some((p) => pathname.startsWith(p));
-  if (!skipRedirectLookup) {
-    const redirectRes = await makeApiCallSSR<{ success: boolean; to: string }>(
-      `redirects/from${pathname}`,
-      {},
-      { revalidate: 300, countryCode },
-    );
-    if (redirectRes?.success && redirectRes?.to) redirect(redirectRes.to);
-  }
+  // Keep RootLayout 100% static/ISR-safe: do NOT call cookies() or headers()
+  // here, otherwise Next.js marks every route in the app as dynamic
+  // (Cache-Control: private, no-store) and CloudFront cannot cache public pages.
+  // User-specific session, cart, wishlist, and manual currency overrides hydrate
+  // client-side via GlobalLayout / AppInitializer.
+  const locale = "en";
+  const isRTL = false;
+  const countryCode = STORE_COUNTRY_CODE;
 
   const [navData, customScriptsData] = await Promise.all([
     makeApiCallSSR<{ data: ApiCategory[] }>(
       apiUrls.NavigationAPI,
       {},
-      { revalidate: revalidate, countryCode },
+      { revalidate: 300, countryCode },
     ),
     makeApiCallSSR<CustomScriptsResponse>(
       apiUrls.CUSTOM_SCRIPTS,
       {},
-      { revalidate: revalidate, countryCode },
+      { revalidate: 300, countryCode },
     ),
   ]);
   const navItemData = navData?.data ?? [];
@@ -136,7 +99,7 @@ export default async function RootLayout({
           showSpinner={false}
         />
         <PostHogProvider>
-          <NextIntlClientProvider messages={messages}>
+          <NextIntlClientProvider locale={locale} messages={enMessages}>
             <GlobalLayout navItemData={navItemData}>
               <CanonicalOrigin />
               <ForceClear />

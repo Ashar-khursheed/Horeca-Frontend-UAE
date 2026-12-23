@@ -6,7 +6,7 @@ import CategoryPageClient from "./CategoryPageClient";
 import { SITE_URL } from "@/utils/site-url";
 import { plainTextExcerpt } from "@/utils/seo-jsonld";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 const API_BASE = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://api.horecastore.ae/api"

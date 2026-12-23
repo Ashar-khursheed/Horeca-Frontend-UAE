@@ -1,12 +1,14 @@
-import { cookies } from 'next/headers';
 import { getRequestConfig } from 'next-intl/server';
+import enMessages from '../../messages/en.json';
 
+/**
+ * Static locale config — avoids calling cookies() inside getRequestConfig,
+ * which previously forced every public route in the app into dynamic SSR
+ * (Cache-Control: private, no-store) and bypassed CloudFront caching.
+ */
 export default getRequestConfig(async () => {
-  const store = await cookies();
-  const locale = store.get('NEXT_LOCALE')?.value || 'en';
-
   return {
-    locale,
-    messages: (await import(`../../messages/${locale}.json`)).default,
+    locale: 'en',
+    messages: enMessages,
   };
 });

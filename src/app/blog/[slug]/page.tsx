@@ -7,9 +7,10 @@ import { revalidate as fetchRevalidate } from "@/utils";
 import { SITE_URL } from "@/utils/site-url";
 import { blogPosting, breadcrumbList, plainTextExcerpt } from "@/utils/seo-jsonld";
 
-// Must stay dynamic. Pairing generateStaticParams/ISR with cookies()/headers()
-// (or leftover static shells) made Next.js 16 serve HTTP 500 on every slug.
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+export async function generateStaticParams() {
+  return [];
+}
 
 const API_BASE = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://api.horecastore.ae/api"

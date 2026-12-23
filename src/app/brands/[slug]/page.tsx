@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cookies, headers } from "next/headers";
 import { makeApiCallSSR } from "@/apis/ssr-fetch";
 import { apiUrls } from "@/apis/api-endpoint";
-import { productDetailRevalidate } from "@/utils";
 import BrandDetailFeature, { type BrandDetailResponse } from "@/features/brand-detail";
 import ProductJsonLd from "@/features/product-detail/json-ld-schema";
-import { buildSelfCanonicalUrl, resolveSsrCountryCode } from "@/utils/site-url";
+import { buildSelfCanonicalUrl, STORE_COUNTRY_CODE } from "@/utils/site-url";
+
+export const revalidate = 300;
+export async function generateStaticParams() {
+  return [];
+}
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -14,12 +17,11 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
+  const countryCode = STORE_COUNTRY_CODE;
   const data = await makeApiCallSSR<BrandDetailResponse>(
     apiUrls.BRAND_BY_SLUG(slug),
     {},
-    { revalidate: productDetailRevalidate, countryCode },
+    { revalidate: 300, countryCode },
   );
 
   const brand = data?.data;
@@ -56,12 +58,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function BrandDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
+  const countryCode = STORE_COUNTRY_CODE;
   const data = await makeApiCallSSR<BrandDetailResponse>(
     apiUrls.BRAND_BY_SLUG(slug),
     { page: 1 },
-    { revalidate: productDetailRevalidate, countryCode },
+    { revalidate: 300, countryCode },
   );
   const schemaObj = data?.data?.seo_url?.seo_schema?.en;
   const schema: string | null | undefined = typeof schemaObj === "string"

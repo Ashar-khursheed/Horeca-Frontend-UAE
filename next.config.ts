@@ -39,12 +39,11 @@ const nextConfig: NextConfig = {
     /Googlebot|bingbot|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|PerplexityBot|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight/i,
   images: {
     remotePatterns: [{ protocol: 'https', hostname: '**' }],
-    minimumCacheTTL: 60 * 60 * 24 * 30,
+    minimumCacheTTL: 2678400,
     formats: ['image/avif', 'image/webp'],
-    // CloudFront/S3 serves product & category images with
-    // Content-Type: binary/octet-stream instead of image/*, which makes
-    // Next's Image Optimizer reject them with 400. Browsers render the
-    // images fine via content-sniffing, so skip the optimizer entirely.
+    // CloudFront/S3 serves product & category images directly as WebP (and with
+    // Content-Type: binary/octet-stream which Next's Image Optimizer rejects),
+    // so keep unoptimized: true to avoid burning Amplify SSR compute on /_next/image.
     unoptimized: true,
   },
   async headers() {
@@ -58,6 +57,24 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+      {
+        source: "/:path*.(svg|png|jpg|jpeg|webp|avif|ico|woff|woff2)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        source: "/sitemap.xml",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, s-maxage=3600, stale-while-revalidate=86400",
+          },
         ],
       },
     ];

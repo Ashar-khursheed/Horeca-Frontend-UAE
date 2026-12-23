@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cookies, headers } from "next/headers";
 import { makeApiCallSSR } from "@/apis/ssr-fetch";
 import { apiUrls } from "@/apis/api-endpoint";
 import LocationPageClient from "@/features/location/LocationPageClient";
 import type { LocationPageData } from "@/features/location/LocationPageClient";
 import type { RawApiProduct } from "@/components/product-card";
-import { revalidate } from "@/utils";
-import { buildSelfCanonicalUrl, resolveSsrCountryCode } from "@/utils/site-url";
+import { buildSelfCanonicalUrl, STORE_COUNTRY_CODE } from "@/utils/site-url";
+
+export const revalidate = 3600;
+export async function generateStaticParams() {
+  return [];
+}
 
 interface PageProps {
   params: Promise<{ state: string; city: string }>;
@@ -142,12 +145,11 @@ function formatSlugLabel(slug: string): string {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { state, city } = await params;
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
+  const countryCode = STORE_COUNTRY_CODE;
   const res = await makeApiCallSSR<HorecaPageResponse>(
     apiUrls.HORECA_PAGE_BY_SLUG(state, city),
     {},
-    { revalidate: revalidate, countryCode },
+    { revalidate: 3600, countryCode },
   );
 
   if (!res?.success || !res?.data || !res.data.is_active) notFound();
@@ -211,12 +213,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function LocationCityPage({ params }: PageProps) {
   const { state, city } = await params;
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
+  const countryCode = STORE_COUNTRY_CODE;
   const res = await makeApiCallSSR<HorecaPageResponse>(
     apiUrls.HORECA_PAGE_BY_SLUG(state, city),
     {},
-    { revalidate: revalidate, countryCode },
+    { revalidate: 3600, countryCode },
   );
 
   if (!res?.success || !res?.data || !res.data.is_active) notFound();

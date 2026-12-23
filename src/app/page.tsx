@@ -5,10 +5,10 @@ import { SliderItem } from "@/features/home/hero-banner";
 import { apiUrls } from "@/apis/api-endpoint";
 import type { FeaturedCategory } from "@/utils/types";
 import type { MarketingPromotion } from "@/features/home/hero-banner/promotions-slider";
-import { cookies, headers } from "next/headers";
-import { revalidate } from "@/utils";
-import { resolveSsrCountryCode, SITE_URL } from "@/utils/site-url";
+import { SITE_URL, STORE_COUNTRY_CODE } from "@/utils/site-url";
 import { HOME_SCHEMA } from "@/data/seo/home-schema";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   // UAE-specific title/description: the US site (thehorecastore.com) used the
@@ -36,14 +36,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  // ── Single dynamic read for the entire page ──────────────────────────────────
-  // Reading cookies() and headers() here (once) is enough to opt this page into
-  // dynamic rendering. Passing these values explicitly to makeApiCallSSR means
-  // those helpers never call cookies()/headers() themselves — no redundant reads.
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
-  const token       = cookieStore.get("token")?.value?.trim() ?? null;
-  const isLoggedIn  = !!token;
-  const countryCode = resolveSsrCountryCode(reqHeaders, cookieStore);
+  const countryCode = STORE_COUNTRY_CODE;
 
   const [
     slider1,
@@ -54,22 +47,22 @@ export default async function Page() {
     makeApiCallSSR<{ items: SliderItem[] }>(
       "frontend/sliders/1",
       {},
-      { revalidate: revalidate, countryCode },
+      { revalidate: 300, countryCode },
     ),
     makeApiCallSSR<{ items: SliderItem[] }>(
       "frontend/sliders/2",
       {},
-      { revalidate: revalidate, countryCode },
+      { revalidate: 300, countryCode },
     ),
     makeApiCallSSR<{ data: FeaturedCategory[] }>(
       apiUrls.FEATURED_PRODUCTS,
       { products_limit: 12, limit: 5, min_products: 12 },
-      { revalidate: isLoggedIn ? 0 : revalidate, countryCode },
+      { revalidate: 300, countryCode },
     ),
     makeApiCallSSR<{ success: boolean; data: MarketingPromotion[] }>(
       apiUrls.MARKETING_PROMOTIONS_ACTIVE,
       {},
-      { revalidate: revalidate, countryCode },
+      { revalidate: 300, countryCode },
     ),
   ]);
 

@@ -105,12 +105,12 @@
 
 
 
-import { headers, cookies } from "next/headers";
-import { resolveSsrCountryCode } from "@/utils/site-url";
+import { cookies } from "next/headers";
+import { STORE_COUNTRY_CODE } from "@/utils/site-url";
 
 const API_BASE = (
   process.env.NEXT_PUBLIC_API_BASE_URL ??
-  "https://test-us.thehorecastore.co/api/"
+  "https://api.horecastore.ae/api/"
 ).replace(/\/?$/, "/");
 
 type Params = Record<string, string | number | boolean | undefined | null>;
@@ -151,20 +151,16 @@ export async function makeApiCallSSR<T = unknown>(
       });
     }
 
-    // Read headers/cookies only once (only if required)
-    let reqHeaders: Awaited<ReturnType<typeof headers>> | null = null;
+    // Only read cookies() when auth is explicitly requested and no authToken
+    // was supplied. Public calls NEVER touch headers()/cookies() so routes
+    // remain eligible for ISR and CloudFront caching.
     let cookieStore: Awaited<ReturnType<typeof cookies>> | null = null;
 
-    if (!options?.countryCode || (options.withAuth && !options.authToken)) {
-      [reqHeaders, cookieStore] = await Promise.all([
-        headers(),
-        cookies(),
-      ]);
+    if (options?.withAuth && !options.authToken) {
+      cookieStore = await cookies();
     }
 
-    const countryCode =
-      options?.countryCode ??
-      resolveSsrCountryCode(reqHeaders, cookieStore);
+    const countryCode = options?.countryCode ?? STORE_COUNTRY_CODE;
 
     qs.set("force_country", countryCode);
 
@@ -191,9 +187,9 @@ export async function makeApiCallSSR<T = unknown>(
 
     const response = await fetch(url, {
       method,
-      
+      signal: AbortSignal.timeout(10_000),
       next: {
-        revalidate: options?.revalidate ?? 60,
+        revalidate: options?.revalidate ?? 300,
         ...(options?.tags?.length && { tags: options.tags }),
       },
       headers: {

@@ -2,13 +2,14 @@ import AllCategoriesPage from "@/features/all-categories";
 import { makeApiCallSSR } from "@/apis/ssr-fetch";
 import { apiUrls } from "@/apis/api-endpoint";
 import type { ApiCategory } from "@/utils/types";
-import { revalidate } from "@/utils";
+
+export const revalidate = 3600;
 
 const page = async () => {
   const res = await makeApiCallSSR<{ success: boolean; data: ApiCategory[] }>(
     apiUrls.NavigationAPI,
     { with_parent: true },
-    { revalidate: revalidate },
+    { revalidate: 3600 },
   );
 
   const categories = res?.data ?? [];
