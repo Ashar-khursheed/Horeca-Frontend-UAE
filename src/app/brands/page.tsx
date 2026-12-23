@@ -27,6 +27,17 @@ interface Brand {
   is_featured: boolean;
 }
 
+function httpUrl(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const url = value.trim();
+  return /^https?:\/\//i.test(url) ? url : "";
+}
+
+/** Thumbnails sit on a private S3 bucket (403). Public logos are on CloudFront. */
+function brandImageSrc(brand: ApiBrand): string {
+  return httpUrl(brand.logo) || httpUrl(brand.thumbnail?.en);
+}
+
 export default function BrandsPage() {
   const [search, setSearch] = useState("");
   const [activeLetter, setActiveLetter] = useState("");
@@ -43,8 +54,8 @@ export default function BrandsPage() {
           .map((b) => ({
             id: b.id,
             name: b.name?.en ?? "",
-            image: b.thumbnail?.en ?? b.logo ?? "",
-            slug: b.slug ?? String(b.id),
+            image: brandImageSrc(b),
+            slug: b.slug?.trim() || String(b.id),
             is_featured: b.is_featured,
           }))
           .filter((b) => b.name)
@@ -129,9 +140,9 @@ export default function BrandsPage() {
             <h2 className="text-white text-[8px] md:text-[12px] lg:text-[16px] mt-1.25 md:mt-3 lg:mt-4 md:block hidden">
               Everything you need in one B2B integrated platform.<br />It&apos;s easier with Horecastore.
             </h2>
-            <button type="button" className="bg-white text-red-600 font-semibold px-2 pt-0.5 pb-0.5 md:px-2 md:py-3 md:text-[12px] lg:text-lg text-[8px] rounded hover:bg-gray-100 transition">
+            {/* <button type="button" className="bg-white text-red-600 font-semibold px-2 pt-0.5 pb-0.5 md:px-2 md:py-3 md:text-[12px] lg:text-lg text-[8px] rounded hover:bg-gray-100 transition">
               Join Marketplace
-            </button>
+            </button> */}
           </div>
         </div>
       </div>
@@ -270,7 +281,7 @@ function BrandCard({ brand }: { brand: Brand }) {
               src={brand.image}
               alt={brand.name}
               onError={() => setImgError(true)}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              className="w-full h-full object-contain p-4 bg-white group-hover:scale-105 transition-transform duration-500"
             />
           )}
           {brand.is_featured && (

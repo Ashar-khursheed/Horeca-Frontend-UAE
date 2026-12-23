@@ -65,6 +65,18 @@ export const STATIC_SEO = {
       description: "Have questions about commercial kitchen equipment? Contact HorecaStore for fast, expert support via phone or email.",
     },
   },
+  business: {
+    title: "Shop by Business | Kitchen Equipment for Every Concept | HorecaStore",
+    description:
+      "Equip fine dining, cafés, pizza shops, bakeries, cloud kitchens, catering and grocery stores. HorecaStore points each business to the commercial equipment it actually uses.",
+    robots: { index: true, follow: true },
+    canonical: `${SITE}/business`,
+    og: {
+      title: "What kind of business do you run? | HorecaStore",
+      description:
+        "Pick your concept and shop the commercial kitchen equipment, refrigeration and supplies chosen for it.",
+    },
+  },
   startingARestaurant: {
     title: "Starting a Restaurant? | HorecaStore Equipment Guide",
     description: "Planning to open a restaurant? HorecaStore helps you source the right commercial kitchen equipment, from cooking ranges to refrigeration, all in one place.",

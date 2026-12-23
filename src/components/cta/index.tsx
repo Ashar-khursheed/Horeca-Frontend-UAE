@@ -37,7 +37,7 @@ const CTA = () => {
 
         {/* Call button */}
         <a
-          href="tel:+971800467322"
+          href="tel:800467322"
           className="group flex items-center justify-center w-full h-11 rounded-xl bg-gradient-to-r from-[#ff3b0a] to-[red] transition-all duration-200 overflow-hidden  shadow-md shadow-[#186737]/20 gap-2.5 px-4"
           // className="group flex items-center justify-center w-full h-11 rounded-xl bg-[#186737] hover:bg-[#145c30] active:bg-[#0f4525] transition-all duration-200 overflow-hidden  shadow-md shadow-[#186737]/20 gap-2.5 px-4"
         >
