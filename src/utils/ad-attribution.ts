@@ -2,6 +2,9 @@ const STORAGE_KEY = "hc_ad_attribution";
 const ATTRIBUTION_EVENT = "hc_ad_attribution_updated";
 const TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
+// Session fallback if localStorage is blocked (e.g. strict mobile private mode)
+let memoryAttribution: AdAttribution | null = null;
+
 export type AdPlatform = "google_ads" | "instagram_ads" | "meta_ads";
 export type AdTag = "GADS" | "IG" | "META";
 
@@ -19,6 +22,16 @@ const IG_SOURCE_RE = /^(instagram|ig)$/i;
 const META_SOURCE_RE = /^(facebook|fb|meta)$/i;
 const GOOGLE_SOURCE_RE = /^google$/i;
 const REF_TAG_RE = /\[Ref:\s*(GADS|META|IG)(?::[^\]]+)?\]/i;
+const URL_IN_TEXT_RE = /https?:\/\/\S+/i;
+
+function getCleanCurrentPageUrl(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return `${window.location.origin}${window.location.pathname}`;
+  } catch {
+    return "";
+  }
+}
 
 /**
  * Inspect URL query params and classify paid ad clicks for Google Ads /
@@ -111,12 +124,13 @@ export function captureAdAttribution(): AdAttribution | null {
   const detected = detectAdAttributionFromUrl(window.location.href);
   if (!detected) return getAdAttribution();
 
+  memoryAttribution = detected;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(detected));
-    window.dispatchEvent(new Event(ATTRIBUTION_EVENT));
   } catch {
-    // Ignore storage quota / private-mode errors
+    // Ignore storage quota / private-mode errors — memoryAttribution still holds it
   }
+  window.dispatchEvent(new Event(ATTRIBUTION_EVENT));
 
   return detected;
 }
@@ -129,7 +143,12 @@ export function getAdAttribution(): AdAttribution | null {
 
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
+    if (!raw) {
+      if (memoryAttribution && Date.now() - memoryAttribution.capturedAt <= TTL_MS) {
+        return memoryAttribution;
+      }
+      return null;
+    }
 
     const parsed = JSON.parse(raw) as Partial<AdAttribution>;
     if (
@@ -144,11 +163,16 @@ export function getAdAttribution(): AdAttribution | null {
 
     if (Date.now() - parsed.capturedAt > TTL_MS) {
       localStorage.removeItem(STORAGE_KEY);
+      memoryAttribution = null;
       return null;
     }
 
+    memoryAttribution = parsed as AdAttribution;
     return parsed as AdAttribution;
   } catch {
+    if (memoryAttribution && Date.now() - memoryAttribution.capturedAt <= TTL_MS) {
+      return memoryAttribution;
+    }
     return null;
   }
 }
@@ -161,37 +185,46 @@ export function formatAttributionRef(attr: AdAttribution): string {
 }
 
 /**
- * Append ad attribution ref tag to a pre-filled WhatsApp message if valid
- * attribution exists in localStorage. Leaves organic messages unchanged and
- * avoids duplicating an existing ref tag.
+ * Append the clean current page URL (`Page: ${origin + pathname}` when no URL
+ * is already in the message) and, if valid ad attribution exists in
+ * localStorage, append the ad ref tag (`[Ref: GADS...]`, `[Ref: META]`, or
+ * `[Ref: IG]`). Organic/SEO/Direct visitors get only `Page: ${cleanUrl}` with
+ * no ad ref tag.
  */
 export function appendWhatsAppAttribution(messageText: string): string {
-  const attr = getAdAttribution();
-  if (!attr) return messageText;
-  if (REF_TAG_RE.test(messageText)) return messageText;
+  let result = messageText.trimEnd();
 
-  const refTag = formatAttributionRef(attr);
-  const trimmed = messageText.trimEnd();
-  return trimmed ? `${trimmed}\n${refTag}` : refTag;
+  const cleanUrl = getCleanCurrentPageUrl();
+  if (cleanUrl && !URL_IN_TEXT_RE.test(result)) {
+    result = result ? `${result}\nPage: ${cleanUrl}` : `Page: ${cleanUrl}`;
+  }
+
+  const attr = getAdAttribution();
+  if (attr && !REF_TAG_RE.test(result)) {
+    const refTag = formatAttributionRef(attr);
+    result = result ? `${result}\n${refTag}` : refTag;
+  }
+
+  return result;
 }
 
 /**
- * Build a WhatsApp link (`wa.me` or `api.whatsapp.com`) with attribution
- * appended to its `text` parameter when valid ad attribution is stored.
- * Returns the original URL untouched for organic visitors.
+ * Build a WhatsApp link (`wa.me` or `api.whatsapp.com`) with the clean current
+ * page URL and (when present) ad attribution appended to its `text` parameter.
  */
 export function buildAttributedWhatsAppUrl(
   baseUrl: string,
   defaultMessage?: string,
 ): string {
-  const attr = getAdAttribution();
-  if (!attr) return baseUrl;
+  if (typeof window === "undefined") return baseUrl;
 
   try {
     const parsed = new URL(baseUrl);
     const existingText = parsed.searchParams.get("text") ?? defaultMessage ?? "";
     const attributedText = appendWhatsAppAttribution(existingText);
-    parsed.searchParams.set("text", attributedText);
+    if (attributedText) {
+      parsed.searchParams.set("text", attributedText);
+    }
     return parsed.toString();
   } catch {
     return baseUrl;

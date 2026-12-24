@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   AD_ATTRIBUTION_EVENT,
@@ -8,13 +9,14 @@ import {
 
 /**
  * Hydration-safe hook that returns `baseUrl` on SSR/initial render and
- * updates to the attributed WhatsApp URL on the client when valid ad
- * attribution is stored in localStorage.
+ * updates to the attributed WhatsApp URL (with current clean `Page:` URL and
+ * optional ad `[Ref: ...]`) on mount and every route change.
  */
 export function useAttributedWhatsAppUrl(
   baseUrl: string,
   defaultMessage?: string,
 ): string {
+  const pathname = usePathname();
   const [href, setHref] = useState(baseUrl);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export function useAttributedWhatsAppUrl(
       window.removeEventListener(AD_ATTRIBUTION_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
-  }, [baseUrl, defaultMessage]);
+  }, [baseUrl, defaultMessage, pathname]);
 
   return href;
 }
