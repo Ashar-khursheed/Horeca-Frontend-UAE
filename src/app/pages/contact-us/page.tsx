@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/accordion";
 import { ContactUsFAQ } from "@/data";
 import { useAppSelector } from "@/store/hooks";
+import { useAttributedWhatsAppUrl } from "@/hooks/use-whatsapp-url";
 import {
   CheckCircle2,
   Globe,
@@ -124,6 +125,9 @@ export default function ContactUsPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const phoneInputRef = useRef<HTMLInputElement>(null);
   const country = useAppSelector((s) => s.country.data);
+  const whatsappHref = useAttributedWhatsAppUrl(
+    "https://api.whatsapp.com/send/?phone=800467322&text=Hello%20HorecaStore&type=phone_number&app_absent=0",
+  );
 
   const set = (k: string, v: string | boolean) =>
     setForm((p) => ({ ...p, [k]: v }));
@@ -750,7 +754,7 @@ src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3616.367791343907!2d5
                 support.
               </p>
               <a
-                href="https://api.whatsapp.com/send/?phone=800467322&text=Hello%20HorecaStore&type=phone_number&app_absent=0"
+                href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 h-10 w-full rounded-[8px] bg-green-500 hover:bg-green-600 text-white text-xs font-bold transition-all"

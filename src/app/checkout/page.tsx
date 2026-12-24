@@ -37,6 +37,7 @@ import { ChevronRight, Tag, Truck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useAttributedWhatsAppUrl } from "@/hooks/use-whatsapp-url";
 import { AddressCheckout, AddressCheckoutHandle } from "./address-checkout";
 import CheckoutPayment, {
   CheckoutPaymentHandle,
@@ -158,6 +159,10 @@ export default function CheckoutPage() {
   const country = useAppSelector((s) => s.country);
   const cartId = useCartId();
   const cartHref = cartId ? `/cart/${cartId}` : "/cart";
+  const checkoutWhatsAppHref = useAttributedWhatsAppUrl(
+    "https://wa.me/971521423281",
+    "Hello HorecaStore, I need help placing my order.",
+  );
   const paymentHandleRef = useRef<CheckoutPaymentHandle | null>(null);
   const addressCheckoutRef = useRef<AddressCheckoutHandle | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -1540,7 +1545,7 @@ export default function CheckoutPage() {
           order goes through smoothly.
         </p>
         <a
-          href="https://wa.me/971521423281"
+          href={checkoutWhatsAppHref}
           target="_blank"
           rel="noreferrer"
           className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#25D366] px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-[#25D366]/40 hover:bg-[#1ebe5d]"
@@ -1830,7 +1835,7 @@ export default function CheckoutPage() {
                   make sure your order goes through smoothly.
                 </p>
                 <a
-                  href="https://wa.me/971521423281"
+                  href={checkoutWhatsAppHref}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#25D366] px-3 py-2 text-xs font-bold text-white shadow-md shadow-[#25D366]/40"

@@ -1,11 +1,17 @@
+"use client";
+
+import { useAttributedWhatsAppUrl } from "@/hooks/use-whatsapp-url";
+
 const WHATSAPP_URL =
   "https://api.whatsapp.com/send/?phone=800467322&text=Hello%20HorecaStore&type=phone_number&app_absent=0";
 
 export default function WhatsAppFloat() {
+  const whatsappHref = useAttributedWhatsAppUrl(WHATSAPP_URL);
+
   return (
     <div className="fixed bottom-[4.75rem] right-3 z-40 flex flex-col items-end gap-2 lg:bottom-6 lg:right-6">
       <a
-        href={WHATSAPP_URL}
+        href={whatsappHref}
         target="_blank"
         rel="noopener noreferrer"
         className="wa-chat-pop max-w-[210px] rounded-2xl rounded-br-md bg-white px-3 py-2 text-[12px] font-semibold leading-snug text-gray-800 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
@@ -13,7 +19,7 @@ export default function WhatsAppFloat() {
         Chat with us on WhatsApp
       </a>
       <a
-        href={WHATSAPP_URL}
+        href={whatsappHref}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"

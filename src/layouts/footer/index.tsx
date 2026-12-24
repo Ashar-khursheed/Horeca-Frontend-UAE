@@ -14,6 +14,7 @@ import { useLocale } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import NewsletterForm from "./newsletter-form";
+import { useAttributedWhatsAppUrl } from "@/hooks/use-whatsapp-url";
 
 const getName = (name: ApiCategoryName | string, locale: string): string => {
   if (typeof name === "string") return name;
@@ -323,6 +324,10 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState("");
   const footerCategories = getFooterCategories(navItemData);
+  const whatsappHref = useAttributedWhatsAppUrl(
+    "https://wa.me/800467322",
+    "Hello HorecaStore",
+  );
 
   const openModal = (title: string) => {
     setModalTitle(title);
@@ -369,7 +374,7 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
                   </div>
                 </a>
                 <a
-                  href="https://wa.me/800467322"
+                  href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-black px-5 py-3 rounded-[7px] transition-all duration-200"

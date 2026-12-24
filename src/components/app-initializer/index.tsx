@@ -8,11 +8,12 @@ import { hydrateGuestSaveItems } from "@/store/slices/save-for-later/saveForLate
 import { AppDispatch } from "@/store/store";
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { getLocationData } from "@/utils/locationStorage";
 import { isManualCountry, readCountryCookie, stripCountryQueryFromUrl } from "@/utils/country";
 import { syncGuestCartPricesIfNeeded, syncQuotePricesIfNeeded } from "@/utils/refresh-guest-cart";
 import { STORE_COUNTRY_CODE, STORE_COUNTRY_NAME } from "@/utils/site-url";
+import { captureAdAttribution } from "@/utils/ad-attribution";
 
 const AUTH_MAX_MS    = 24 * 60 * 60 * 1000;
 const LOCATION_EVENT = "hc_location_updated";
@@ -20,6 +21,12 @@ const LOCATION_EVENT = "hc_location_updated";
 export default function AppInitializer() {
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
+  const pathname = usePathname();
+
+  // Capture paid ad attribution (Google Ads / Shopping, Meta, Instagram) on landing
+  useEffect(() => {
+    captureAdAttribution();
+  }, [pathname]);
 
   // Auto-logout: check 24h expiry on mount and schedule timer for remainder
   useEffect(() => {

@@ -35,12 +35,15 @@ import {
 import { fetchCounts } from "@/store/slices/customer-counts/customerCountsSlice";
 import { CurrencySymbol } from "../currency-symbol";
 import { SITE_URL } from "@/utils/site-url";
+import { appendWhatsAppAttribution } from "@/utils/ad-attribution";
 
 const WHATSAPP_PHONE = "800467322";
 
 const openWhatsAppProduct = (productName: string, productHref: string, qty: number) => {
   const fullLink = `${SITE_URL}${productHref.startsWith("/") ? productHref : `/${productHref}`}`;
-  const text = `Hi, I'm interested in this product:\n${productName}\nQuantity: ${qty}\n${fullLink}`;
+  const text = appendWhatsAppAttribution(
+    `Hi, I'm interested in this product:\n${productName}\nQuantity: ${qty}\n${fullLink}`,
+  );
   const url = `https://api.whatsapp.com/send/?phone=${WHATSAPP_PHONE}&text=${encodeURIComponent(text)}&type=phone_number&app_absent=0`;
   window.open(url, "_blank", "noopener,noreferrer");
 };
