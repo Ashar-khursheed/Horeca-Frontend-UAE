@@ -37,7 +37,7 @@ import { CurrencySymbol } from "../currency-symbol";
 import { SITE_URL } from "@/utils/site-url";
 import { appendWhatsAppAttribution } from "@/utils/ad-attribution";
 
-const WHATSAPP_PHONE = "800467322";
+const WHATSAPP_PHONE = "971800467322";
 
 const openWhatsAppProduct = (productName: string, productHref: string, qty: number) => {
   const fullLink = `${SITE_URL}${productHref.startsWith("/") ? productHref : `/${productHref}`}`;

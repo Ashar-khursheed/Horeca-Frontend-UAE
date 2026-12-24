@@ -3,7 +3,7 @@
 import { useAttributedWhatsAppUrl } from "@/hooks/use-whatsapp-url";
 
 const WHATSAPP_URL =
-  "https://api.whatsapp.com/send/?phone=800467322&text=Hello%20HorecaStore&type=phone_number&app_absent=0";
+  "https://api.whatsapp.com/send/?phone=971800467322&text=Hello%20HorecaStore&type=phone_number&app_absent=0";
 
 export default function WhatsAppFloat() {
   const whatsappHref = useAttributedWhatsAppUrl(WHATSAPP_URL);

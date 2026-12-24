@@ -325,7 +325,7 @@ export const Footer = ({ navItemData }: { navItemData: ApiCategory[] }) => {
   const [modalTitle, setModalTitle] = useState("");
   const footerCategories = getFooterCategories(navItemData);
   const whatsappHref = useAttributedWhatsAppUrl(
-    "https://wa.me/800467322",
+    "https://wa.me/971800467322",
     "Hello HorecaStore",
   );
 

@@ -126,7 +126,7 @@ export default function ContactUsPage() {
   const phoneInputRef = useRef<HTMLInputElement>(null);
   const country = useAppSelector((s) => s.country.data);
   const whatsappHref = useAttributedWhatsAppUrl(
-    "https://api.whatsapp.com/send/?phone=800467322&text=Hello%20HorecaStore&type=phone_number&app_absent=0",
+    "https://api.whatsapp.com/send/?phone=971800467322&text=Hello%20HorecaStore&type=phone_number&app_absent=0",
   );
 
   const set = (k: string, v: string | boolean) =>
