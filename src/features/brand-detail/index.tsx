@@ -2,6 +2,8 @@
 
 import { apiUrls } from "@/apis/api-endpoint";
 import { makeApiRequest } from "@/apis/axios-instance";
+import { getCountryCodeClient, isManualCountry } from "@/utils/country";
+import { STORE_COUNTRY_CODE } from "@/utils/site-url";
 import ProductCard, { type RawApiProduct } from "@/components/product-card";
 import SeoContent, { type SeoApiData } from "@/seo/seo-content";
 import { ChevronLeft, ChevronRight, Globe, Home } from "lucide-react";
@@ -254,6 +256,43 @@ export default function BrandDetailFeature({
   const [pagination, setPagination] = useState<Pagination>(initPagination);
   const [loadingPage, setLoadingPage] = useState(false);
   const productsRef = useRef<HTMLDivElement>(null);
+
+  // Refetch live currency prices when user manually selected a non-UAE country
+  useEffect(() => {
+    if (!isManualCountry()) return;
+    let cancelled = false;
+    getCountryCodeClient().then((code) => {
+      if (cancelled || !code || code === STORE_COUNTRY_CODE) return;
+      if (selectedCategoryUrl) {
+        makeApiRequest<BrandCategoryProductsResponse>(
+          apiUrls.BRAND_CATEGORY_PRODUCTS(brandSlug, selectedCategoryUrl),
+          { params: { page: pagination.current_page || 1 } },
+        )
+          .then((res) => {
+            if (!cancelled && res?.data) {
+              setProducts(res.data.map(mapBrandCatProduct));
+              setPagination(normalizeCategoryPagination(res));
+            }
+          })
+          .catch(() => {});
+      } else {
+        makeApiRequest<{ success: boolean; data: BrandDetailData }>(
+          apiUrls.BRAND_BY_SLUG(brandSlug),
+          { params: { page: pagination.current_page || 1 } },
+        )
+          .then((res) => {
+            if (!cancelled && res?.data?.products) {
+              setProducts(res.data.products);
+            }
+          })
+          .catch(() => {});
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [brandSlug, selectedCategoryUrl]);
 
   useEffect(() => {
     if (selectedCategoryUrl && productsRef.current) {

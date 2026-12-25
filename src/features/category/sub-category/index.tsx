@@ -27,6 +27,8 @@ import {
 } from "lucide-react";
 import { makeApiRequest } from "@/apis/axios-instance";
 import { apiUrls } from "@/apis/api-endpoint";
+import { getCountryCodeClient, isManualCountry } from "@/utils/country";
+import { STORE_COUNTRY_CODE } from "@/utils/site-url";
 import { useLocale } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -291,6 +293,48 @@ export default function SubCategoryPage({
       setDisplayTotalPages(productsData.total_pages ?? (Math.ceil((productsData.total_records ?? 0) / 20) || 1));
     }
   }, [productsData]);
+
+  // Refetch live currency prices when user manually selected a non-UAE country
+  useEffect(() => {
+    if (!isManualCountry()) return;
+    let cancelled = false;
+    getCountryCodeClient().then((code) => {
+      if (cancelled || !code || code === STORE_COUNTRY_CODE) return;
+      const { sort_by, sort_dir } = SORT_MAP_CLIENT[sortBy] ?? {
+        sort_by: "price",
+        sort_dir: "asc",
+      };
+      const body = {
+        category_url: subCategorySlug,
+        page: displayPage,
+        length: showCount,
+        sort_by,
+        sort_dir,
+        applied_filters: {},
+        applied_range_filters: [{}],
+        applied_fixed_filters: [{}],
+        locale: "en",
+      };
+      makeApiRequest<ProductsListingResponse>(apiUrls.PRODUCTS_LISTING, {
+        method: "POST",
+        data: body,
+      })
+        .then((res) => {
+          if (!cancelled && res?.products) {
+            setDisplayProducts(res.products);
+            setDisplayTotal(res.total_records ?? res.products.length ?? 0);
+            setDisplayTotalPages(
+              res.total_pages ?? (Math.ceil((res.total_records ?? 0) / showCount) || 1),
+            );
+          }
+        })
+        .catch(() => {});
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subCategorySlug]);
 
   // ── Sync filters → URL + fetch products client-side ──────────────────────────
   const pushURL = useCallback(

@@ -31,6 +31,8 @@ import RecentlyViewedSection from "../category/recently-viewed-section";
 import SpinWheelModal from "./spin-wheel-modal";
 import { CompareTray } from "@/components/compare/compare-tray";
 import type { CompareProduct } from "@/utils/compareStorage";
+import { getCountryCodeClient, isManualCountry } from "@/utils/country";
+import { STORE_COUNTRY_CODE } from "@/utils/site-url";
 
 interface Props {
   productData: ProductDetailResponse;
@@ -71,22 +73,65 @@ const localeText = (value: unknown, locale: string) => {
 };
 
 const ProductDetailPage = ({
-  productData,
+  productData: initialProductData,
   locale = "en",
   categorySlug,
   subCategorySlug,
-  similarProductsGuest = [],
-  alternateProducts = [],
+  similarProductsGuest: initialSimilarProducts = [],
+  alternateProducts: initialAlternateProducts = [],
   nutritionFacts = [],
 }: Props) => {
+  const [productData, setProductData] = useState<ProductDetailResponse>(initialProductData);
+  const [similarProductsGuest, setSimilarProductsGuest] = useState(initialSimilarProducts);
+  const [alternateProducts, setAlternateProducts] = useState(initialAlternateProducts);
+
+  useEffect(() => {
+    setProductData(initialProductData);
+    setSimilarProductsGuest(initialSimilarProducts);
+    setAlternateProducts(initialAlternateProducts);
+  }, [initialProductData, initialSimilarProducts, initialAlternateProducts]);
+
+  // ISR HTML is cached in STORE_COUNTRY_CODE ("AE" / AED). When the user
+  // manually switched to another country (e.g. Saudi Arabia -> SAR), refetch
+  // live product & recommendation prices in the selected currency.
+  useEffect(() => {
+    if (!isManualCountry()) return;
+    let cancelled = false;
+    getCountryCodeClient().then((code) => {
+      if (cancelled || !code || code === STORE_COUNTRY_CODE) return;
+      const slug =
+        initialProductData.url?.split("/").filter(Boolean).pop() ||
+        window.location.pathname.split("/").filter(Boolean).pop() ||
+        "";
+      if (!slug) return;
+      Promise.all([
+        makeApiRequest<{ data: ProductDetailResponse }>(apiUrls.PRODUCT_DETAIL(slug), {
+          params: { lang: locale },
+        }).catch(() => null),
+        makeApiRequest<{ data: any[] }>(apiUrls.SIMILAR_PRODUCTS_FOR_GUEST_USERS(slug), {
+          params: { lang: locale },
+        }).catch(() => null),
+        makeApiRequest<{ data: any[] }>(apiUrls.ALTERNATE_PRODUCTS_FOR_AUTHENTIC_USERS(slug), {
+          params: { lang: locale },
+        }).catch(() => null),
+      ]).then(([prodRes, simRes, altRes]) => {
+        if (cancelled) return;
+        if (prodRes?.data) setProductData(prodRes.data);
+        if (simRes?.data) setSimilarProductsGuest(simRes.data);
+        if (altRes?.data) setAlternateProducts(altRes.data);
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [initialProductData.id, initialProductData.url, locale]);
+
   const name = productData.name ?? "";
   const images = productData.images ?? [];
   const description = productData.description ?? [];
   const benefitsFeatures = productData.benefits_features ?? [];
   const state = useLocationData();
   const router = useRouter();
-  console.log("productData", productData);
-  console.log("nutritionFacts", nutritionFacts);
   useEffect(() => {
     if (!productData.id) return;
     const token = localStorage.getItem("token");

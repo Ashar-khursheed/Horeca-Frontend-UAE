@@ -1,8 +1,12 @@
 "use client";
 
 import ProductCard from "@/components/product-card";
+import { apiUrls } from "@/apis/api-endpoint";
+import { makeApiRequest } from "@/apis/axios-instance";
+import { getCountryCodeClient, isManualCountry } from "@/utils/country";
+import { STORE_COUNTRY_CODE } from "@/utils/site-url";
 import { useLocale } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FeaturedCategory, LocalizedString } from "@/utils/types";
 import { mapBrandProductToCardProduct } from "@/utils/homepage-payload";
 
@@ -13,12 +17,35 @@ function str(v: LocalizedString | string | undefined, locale = "en"): string {
 }
 
 export const FeaturedProducts = ({
-  categories = [],
+  categories: initialCategories = [],
 }: {
   categories?: FeaturedCategory[];
 }) => {
   const locale = useLocale();
   const [activeIdx, setActiveIdx] = useState(0);
+  const [categories, setCategories] = useState<FeaturedCategory[]>(initialCategories);
+
+  useEffect(() => {
+    setCategories(initialCategories);
+  }, [initialCategories]);
+
+  useEffect(() => {
+    if (!isManualCountry()) return;
+    let cancelled = false;
+    getCountryCodeClient().then((code) => {
+      if (cancelled || !code || code === STORE_COUNTRY_CODE) return;
+      makeApiRequest<{ data: FeaturedCategory[] }>(apiUrls.FEATURED_PRODUCTS, {
+        params: { products_limit: 12, limit: 5, min_products: 12 },
+      })
+        .then((res) => {
+          if (!cancelled && res?.data?.length) setCategories(res.data);
+        })
+        .catch(() => {});
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // API can return categories with an empty featured_products list — skip
   // those so a tab never renders blank.
