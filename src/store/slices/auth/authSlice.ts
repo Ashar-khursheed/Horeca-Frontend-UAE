@@ -96,7 +96,14 @@ export const logoutUser = createAsyncThunk(
       dispatch(clearCart());
       dispatch(clearWishlist());
       dispatch(clearCounts());
+      const savedAdAttribution =
+        typeof window !== "undefined"
+          ? localStorage.getItem("hc_ad_attribution")
+          : null;
       localStorage.clear();
+      if (savedAdAttribution && typeof window !== "undefined") {
+        localStorage.setItem("hc_ad_attribution", savedAdAttribution);
+      }
        if (typeof window !== "undefined") {
         window.location.href = "/login";
        }

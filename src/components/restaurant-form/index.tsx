@@ -329,6 +329,7 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import ReCAPTCHA from "react-google-recaptcha";
 import axiosInstance from "@/apis/axios-instance";
+import { getAdAttribution } from "@/utils/ad-attribution";
 import { RootState } from "@/store/store";
 import { useSelector } from "react-redux";
 
@@ -506,11 +507,12 @@ function RestaurantForm({ onClose, type }: RestaurantFormProps) {
   const country = useSelector((s: RootState) => s.country?.data);
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
-    const utmSource = urlParams.get("utm_source");
+    const storedAttr = getAdAttribution();
+    const utmSource = urlParams.get("utm_source") || storedAttr?.platform;
     (window as any).__leadMeta = {
       lead_type: "Web Form",
       lead_source: utmSource || "Organic",
-      landing_page: window.location.pathname,
+      landing_page: storedAttr?.landingUrl || window.location.pathname,
     };
   }, []);
 

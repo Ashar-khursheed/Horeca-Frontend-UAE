@@ -5,6 +5,7 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import ReCAPTCHA from "react-google-recaptcha";
 import axiosInstance from "@/apis/axios-instance";
+import { getAdAttribution } from "@/utils/ad-attribution";
 import { RootState } from "@/store/store";
 import { useSelector } from "react-redux";
 import { Send, CheckCircle } from "lucide-react";
@@ -69,11 +70,12 @@ export default function BlogSidebarForm({ type = "Blog Form" }: BlogSidebarFormP
       setLoader(true);
       setFormMessage(null);
 
-      // Extract UTM parameters from URL search
+      // Extract UTM parameters from URL search, falling back to stored ad attribution
       const urlParams = new URLSearchParams(window.location.search);
-      const utmSource = urlParams.get("utm_source") || "Organic";
-      const utmMedium = urlParams.get("utm_medium") || "";
-      const utmCampaign = urlParams.get("utm_campaign") || "";
+      const storedAttr = getAdAttribution();
+      const utmSource = urlParams.get("utm_source") || storedAttr?.platform || "Organic";
+      const utmMedium = urlParams.get("utm_medium") || (storedAttr ? "paid" : "");
+      const utmCampaign = urlParams.get("utm_campaign") || storedAttr?.campaign || "";
 
       // Combine lead source details
       const leadSourceStr = [

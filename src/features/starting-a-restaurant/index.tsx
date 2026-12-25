@@ -3,6 +3,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getAdAttribution } from "@/utils/ad-attribution";
 import BGIMG from "@/assets/marketing-images/restuarant/BGIMG.svg";
 import leftImg from "@/assets/marketing-images/restuarant/chef-image-with-landing-page 2.svg";
 import checfimg from "@/assets/marketing-images/restuarant/chef.svg";
@@ -81,10 +82,11 @@ function RestaurantADS() {
     });
   }, [emblaApi]);
 
-  // ── UTM source (client only) ────────────────────────────────────────────────
+  // ── UTM source (client only, with stored ad attribution fallback) ───────────
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    setUtmSource(params.get("utm_source"));
+    const storedAttr = getAdAttribution();
+    setUtmSource(params.get("utm_source") || storedAttr?.platform || null);
   }, []);
 
   const toggleFAQ = (index: number) => {
