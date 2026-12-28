@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { IS_OMAN_REGION, STORE_COUNTRY_CODE } from "@/utils/site-url";
 import {
   getAuthCookieDomain,
   getBareHostname,
@@ -89,6 +90,9 @@ function persistCountryOnResponse(
 }
 
 async function resolveCountryCode(request: NextRequest): Promise<string> {
+  // Oman storefront: every visitor (US included) gets Oman prices in OMR.
+  if (IS_OMAN_REGION) return STORE_COUNTRY_CODE;
+
   const queryCountry = request.nextUrl.searchParams.get(COUNTRY_QUERY_PARAM);
   if (isIsoCountry(queryCountry)) return queryCountry.toUpperCase();
 

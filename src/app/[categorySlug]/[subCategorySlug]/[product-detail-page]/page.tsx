@@ -7,9 +7,10 @@ import { makeApiCallSSR } from '@/apis/ssr-fetch'
 import ProductDetailPage from '@/features/product-detail'
 import ProductJsonLd from '@/features/product-detail/json-ld-schema'
 import type { NutritionFact, ProductDetailResponse } from '@/features/product-detail/types'
-import { cookies, headers } from 'next/headers'
+import { cookies } from 'next/headers'
 import { revalidate } from '@/utils'
-import { SITE_URL, STORE_COUNTRY_CODE } from '@/utils/site-url'
+import { SITE_URL, STORE_COUNTRY_CODE, STORE_CURRENCY } from '@/utils/site-url'
+import { stripPrivateFields } from '@/utils/strip-private-fields'
 import { normalizeProductSchema } from '@/utils/product-schema'
 import { breadcrumbList, cleanTitle, labelFromSlug } from '@/utils/seo-jsonld'
 
@@ -79,13 +80,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { 'product-detail-page': productSlug, categorySlug, subCategorySlug } = await params
   const locale = await getLocale()
 
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()])
-  const countryCode =
-    reqHeaders.get('x-country-code') ??
-    cookieStore.get('hc_cc')?.value ??
-    'US'
-
-  const res = await fetchProduct(productSlug, locale, false, countryCode)
+  // Prices are always shown in the store currency (OMR), whatever the
+  // visitor's country.
+  const res = await fetchProduct(productSlug, locale, false, STORE_COUNTRY_CODE)
   const product = res?.data
   // Missing product: render the not-found page's noindex without an
   // "index, follow" from this metadata. (The status stays 200 because the page
@@ -129,12 +126,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProductDetailSlugPage({ params }: PageProps) {
   const { 'product-detail-page': productSlug, categorySlug, subCategorySlug } = await params
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
+  const cookieStore = await cookies();
   const isLoggedIn  = !!cookieStore.get("token")?.value;
-  const countryCode =
-    reqHeaders.get('x-country-code') ??
-    cookieStore.get('hc_cc')?.value ??
-    'US'
+  // Every visitor (including the US) sees OMR prices.
+  const countryCode = STORE_COUNTRY_CODE
   const locale = await getLocale()
 
   const productData = await fetchProduct(productSlug, locale, isLoggedIn, countryCode)
@@ -174,14 +169,18 @@ export default async function ProductDetailSlugPage({ params }: PageProps) {
   // store currency, so a visitor (or crawler) outside the store country got a
   // converted amount labelled OMR/USD. Always build structured data from the
   // store-country response. Guest fetch, cached like the main product fetch.
-  const schemaSource =
-    countryCode === STORE_COUNTRY_CODE
-      ? productData
-      : await fetchProduct(productSlug, locale, false, STORE_COUNTRY_CODE)
   const canonicalUrl = `${SITE_URL}/${categorySlug}/${subCategorySlug}/${productSlug}`
+  // Price in the schema = the price shown on the page (sale price if set).
+  const shownPrice =
+    productData.data.sale_price > 0
+      ? productData.data.sale_price
+      : productData.data.price
+  const inStock = productData.data.suppliers?.some((sp) => sp.in_stock)
   const schema = normalizeProductSchema(
-    schemaSource?.data?.seo?.seo_schema,
+    productData.data.seo?.seo_schema,
     canonicalUrl,
+    { price: shownPrice, currency: STORE_CURRENCY, inStock },
+    locale,
   )
 
 
@@ -198,12 +197,12 @@ export default async function ProductDetailSlugPage({ params }: PageProps) {
         ])}
       />
       <ProductDetailPage
-        productData={productData.data}
+        productData={stripPrivateFields(productData.data)}
         locale={locale}
         categorySlug={categorySlug}
         subCategorySlug={subCategorySlug}
-        similarProductsGuest={similarProductsGuest?.data ?? []}
-        alternateProducts={alternateProducts?.data ?? []}
+        similarProductsGuest={stripPrivateFields(similarProductsGuest?.data ?? [])}
+        alternateProducts={stripPrivateFields(alternateProducts?.data ?? [])}
         nutritionFacts={nutritionFacts?.data ?? []}
       />
     </>

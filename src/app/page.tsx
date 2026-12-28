@@ -17,6 +17,14 @@ export const metadata: Metadata = {
   description:
     "Shop commercial kitchen equipment, refrigeration, tableware and hotel supplies in Muscat, Oman. Prices in OMR. Delivery Time: 5 to 7 working days. Shatti Al Qurum, Muscat, Sultanate of Oman.",
   robots: { index: true, follow: true },
+  // Page metadata replaces the layout's `verification`, so the existing
+  // Google tag is repeated here next to the new one.
+  verification: {
+    google: [
+      "i5Slm2IXBKQSZSie_4ILsRhWAc_6JkL3oK54tUM76K8",
+      "FxO6dTHnexHSe6LPVcPzh8jFMi38Gru0gkFPgHDUSkY",
+    ],
+  },
   alternates: {
     canonical: `${SITE_URL}/`,
   },

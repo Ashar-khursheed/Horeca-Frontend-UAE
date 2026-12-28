@@ -1,4 +1,5 @@
 // import { headers, cookies } from "next/headers";
+import { stripPrivateFields } from "@/utils/strip-private-fields";
 // import { getCountryCodeSSR } from "@/utils/country";
 
 // const API_BASE =
@@ -218,7 +219,8 @@ export async function makeApiCallSSR<T = unknown>(
       throw new Error(`HTTP ${response.status}`);
     }
 
-    return (await response.json()) as T;
+    // Supplier cost / supplier SKUs must never reach the rendered page.
+    return stripPrivateFields((await response.json()) as T);
   } catch (err) {
     console.error(err);
     return null;
