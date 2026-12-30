@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import type { Metadata } from 'next'
 import { getLocale } from 'next-intl/server'
 import { notFound, redirect } from 'next/navigation'
@@ -22,32 +23,44 @@ interface PageProps {
   }>
 }
 
+const fetchProductCached = cache(
+  async (slug: string, locale: string, countryCode: string) =>
+    makeApiCallSSR<{ data: ProductDetailResponse }>(
+      apiUrls.PRODUCT_DETAIL(slug),
+      { lang: locale },
+      { revalidate: revalidate, withAuth: false, countryCode },
+    ),
+)
+
 async function fetchProduct(slug: string, locale: string, withAuth: boolean, countryCode: string) {
+  if (!withAuth) {
+    return fetchProductCached(slug, locale, countryCode)
+  }
   return makeApiCallSSR<{ data: ProductDetailResponse }>(
     apiUrls.PRODUCT_DETAIL(slug),
     { lang: locale },
-    { revalidate: revalidate, withAuth, countryCode },
+    { revalidate: 0, withAuth: true, countryCode },
   )
 }
 async function fetchSimilarProductsForGuestUser(slug: string, locale: string, withAuth: boolean, countryCode: string) {
   return makeApiCallSSR<{ data: any[] }>(
     apiUrls.SIMILAR_PRODUCTS_FOR_GUEST_USERS(slug),
     { lang: locale },
-    { revalidate: revalidate, withAuth, countryCode },
+    { revalidate: withAuth ? 0 : revalidate, withAuth, countryCode },
   )
 }
 async function fetchAlternateProducts(slug: string, locale: string, withAuth: boolean, countryCode: string) {
   return makeApiCallSSR<{ data: any[] }>(
     apiUrls.ALTERNATE_PRODUCTS_FOR_AUTHENTIC_USERS(slug),
     { lang: locale },
-    { revalidate: revalidate, withAuth, countryCode },
+    { revalidate: withAuth ? 0 : revalidate, withAuth, countryCode },
   )
 }
 async function fetchNutritionFacts(productId: number, locale: string, withAuth: boolean, countryCode: string) {
   return makeApiCallSSR<{ data: NutritionFact[] }>(
     apiUrls.NUTRITION_FACTS(productId),
     { lang: locale },
-    { revalidate: revalidate, withAuth, countryCode },
+    { revalidate: withAuth ? 0 : revalidate, withAuth, countryCode },
   )
 }
 // const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://test-us.thehorecastore.co/api"
@@ -77,8 +90,10 @@ async function fetchNutritionFacts(productId: number, locale: string, withAuth: 
 // }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { 'product-detail-page': productSlug, categorySlug, subCategorySlug } = await params
-  const locale = await getLocale()
+  const [{ 'product-detail-page': productSlug, categorySlug, subCategorySlug }, locale] = await Promise.all([
+    params,
+    getLocale(),
+  ])
 
   // Prices are always shown in the store currency (OMR), whatever the
   // visitor's country.
@@ -125,22 +140,26 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function ProductDetailSlugPage({ params }: PageProps) {
-  const { 'product-detail-page': productSlug, categorySlug, subCategorySlug } = await params
-  const cookieStore = await cookies();
+  const [{ 'product-detail-page': productSlug, categorySlug, subCategorySlug }, cookieStore, locale] = await Promise.all([
+    params,
+    cookies(),
+    getLocale(),
+  ])
   const isLoggedIn  = !!cookieStore.get("token")?.value;
   // Every visitor (including the US) sees OMR prices.
   const countryCode = STORE_COUNTRY_CODE
-  const locale = await getLocale()
 
-  const productData = await fetchProduct(productSlug, locale, isLoggedIn, countryCode)
+  // Fetch product, similar products, and alternate products in parallel —
+  // only nutritionFacts depends on productData.data.id.
+  const [productData, similarProductsGuest, alternateProducts] = await Promise.all([
+    fetchProduct(productSlug, locale, isLoggedIn, countryCode),
+    fetchSimilarProductsForGuestUser(productSlug, locale, isLoggedIn, countryCode),
+    fetchAlternateProducts(productSlug, locale, isLoggedIn, countryCode),
+  ])
 
   if (!productData?.data) notFound()
 
-  const [similarProductsGuest, alternateProducts, nutritionFacts] = await Promise.all([
-    fetchSimilarProductsForGuestUser(productSlug, locale, isLoggedIn, countryCode),
-    fetchAlternateProducts(productSlug, locale, isLoggedIn, countryCode),
-    fetchNutritionFacts(productData.data.id, locale, isLoggedIn, countryCode),
-  ])
+  const nutritionFacts = await fetchNutritionFacts(productData.data.id, locale, isLoggedIn, countryCode)
 
   // If category/subcategory in the URL don't match the product's canonical path,
   // redirect to product.data.url instead of 404ing a product that exists.

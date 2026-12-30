@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cookies, headers } from "next/headers";
@@ -12,16 +13,23 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
+const getBrandBySlug = cache(async (slug: string, countryCode: string) =>
+  makeApiCallSSR<BrandDetailResponse>(
+    apiUrls.BRAND_BY_SLUG(slug),
+    { page: 1 },
+    { revalidate: productDetailRevalidate, countryCode },
+  ),
+);
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
+  const [{ slug }, cookieStore, reqHeaders] = await Promise.all([
+    params,
+    cookies(),
+    headers(),
+  ]);
   const countryCode =
     reqHeaders.get("x-country-code") ?? cookieStore.get("hc_cc")?.value ?? "US";
-  const data = await makeApiCallSSR<BrandDetailResponse>(
-    apiUrls.BRAND_BY_SLUG(slug),
-    {},
-    { revalidate: productDetailRevalidate, countryCode },
-  );
+  const data = await getBrandBySlug(slug, countryCode);
 
   const brand = data?.data;
   // Missing brand: no "index, follow" next to the not-found page's noindex.
@@ -54,15 +62,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function BrandDetailPage({ params }: PageProps) {
-  const { slug } = await params;
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
+  const [{ slug }, cookieStore, reqHeaders] = await Promise.all([
+    params,
+    cookies(),
+    headers(),
+  ]);
   const countryCode =
     reqHeaders.get("x-country-code") ?? cookieStore.get("hc_cc")?.value ?? "US";
-  const data = await makeApiCallSSR<BrandDetailResponse>(
-    apiUrls.BRAND_BY_SLUG(slug),
-    { page: 1 },
-    { revalidate: productDetailRevalidate, countryCode },
-  );
+  const data = await getBrandBySlug(slug, countryCode);
   const schemaObj = data?.data?.seo_url?.seo_schema?.en;
   const schema: string | null | undefined = typeof schemaObj === "string"
     ? schemaObj

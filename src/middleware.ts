@@ -48,6 +48,53 @@ const IP_CACHE_MS = 10 * 60 * 1000; // 10 minutes
 
 const COUNTRY_QUERY_PARAM = "cc";
 
+const TRACKING_QUERY_PARAMS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "utm_id",
+  "fbclid",
+  "gclid",
+  "gbraid",
+  "wbraid",
+  "msclkid",
+  "_gl",
+  "mc_cid",
+  "mc_eid",
+];
+
+const NO_CACHE_ROUTE_PREFIXES = [
+  "/cart",
+  "/checkout",
+  "/account",
+  "/profile",
+  "/my-account",
+  "/orders",
+  "/wishlist",
+  "/quotes",
+  "/create-quotation",
+  "/dashboard",
+  "/partner",
+  "/login",
+  "/loginOrder",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/payment",
+  "/thanks",
+  "/track-order",
+  "/compare",
+  "/search",
+  "/video-call",
+  "/sales",
+  "/api",
+];
+
+const BOT_UA_RE =
+  /bot|crawler|spider|slurp|bingpreview|facebookexternalhit|twitterbot|linkedinbot|whatsapp|applebot|lighthouse|semrush|ahrefs|mj12bot|dotbot|bytespider|gptbot|claudebot|perplexitybot/i;
+
 function isIsoCountry(value: string | null): value is string {
   return !!value && /^[A-Za-z]{2}$/.test(value);
 }
@@ -235,18 +282,76 @@ export async function middleware(request: NextRequest) {
   requestHeaders.set("x-country-code", countryCode);
   requestHeaders.set("x-pathname", pathname);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  const isReadMethod = request.method === "GET" || request.method === "HEAD";
+  const isNoCacheRoute = NO_CACHE_ROUTE_PREFIXES.some((p) =>
+    pathname.startsWith(p),
+  );
+
+  // Strip tracking params (utm_*, fbclid, gclid, etc.) via internal rewrite
+  // before SSR so SSR renders/caches do not fragment while preserving the
+  // browser URL for client-side analytics attribution.
+  const cleanUrl = request.nextUrl.clone();
+  let strippedTracking = false;
+  if (isReadMethod && !isNoCacheRoute) {
+    for (const key of TRACKING_QUERY_PARAMS) {
+      if (cleanUrl.searchParams.has(key)) {
+        cleanUrl.searchParams.delete(key);
+        strippedTracking = true;
+      }
+    }
+  }
+
+  const response = strippedTracking
+    ? NextResponse.rewrite(cleanUrl, { request: { headers: requestHeaders } })
+    : NextResponse.next({ request: { headers: requestHeaders } });
 
   const queryCountry = request.nextUrl.searchParams.get(COUNTRY_QUERY_PARAM);
   const fromQuery = isIsoCountry(queryCountry);
   const cookieCountry = request.cookies.get("hc_cc")?.value;
   const isManual =
     fromQuery || request.cookies.get("hc_cc_manual")?.value === "1";
-  if (fromQuery || cookieCountry !== countryCode) {
+  const isBot = BOT_UA_RE.test(request.headers.get("user-agent") ?? "");
+
+  // Skip Set-Cookie for bots on single-region Oman storefront so CDN can cache
+  // public catalog responses without leaking or suppressing cookies.
+  if (
+    !(IS_OMAN_REGION && isBot) &&
+    (fromQuery || cookieCountry !== countryCode)
+  ) {
     persistCountryOnResponse(response, hostname, countryCode, isManual);
   }
 
   if (token && !isTokenValid) clearAuthCookies(response, hostname);
+
+  // Safe CDN Cache-Control:
+  // NEVER cache authenticated, currency/country-switched, or private routes,
+  // and NEVER attach public s-maxage to responses that set cookies or carry
+  // dynamic filter/pagination query params.
+  const hasAuthCookie = Boolean(
+    token ||
+    request.cookies.get("account_type")?.value ||
+    request.cookies.get("next-auth.session-token")?.value ||
+    request.cookies.get("__Secure-next-auth.session-token")?.value,
+  );
+  const hasCustomCountryOrCurrency = Boolean(
+    fromQuery ||
+    isManual ||
+    (cookieCountry && cookieCountry.toUpperCase() !== STORE_COUNTRY_CODE) ||
+    request.headers.get("x-country") ||
+    request.headers.get("x-forced-country") ||
+    request.headers.get("x-currency"),
+  );
+  const hasSetCookie = response.headers.has("set-cookie");
+  const hasDynamicQuery = Array.from(cleanUrl.searchParams.keys()).length > 0;
+
+  if (hasAuthCookie || hasCustomCountryOrCurrency || isNoCacheRoute) {
+    response.headers.set("Cache-Control", "private, no-store");
+  } else if (isReadMethod && !hasSetCookie && !hasDynamicQuery) {
+    response.headers.set(
+      "Cache-Control",
+      "public, s-maxage=300, stale-while-revalidate=600",
+    );
+  }
 
   return response;
 }

@@ -124,7 +124,10 @@ type Options = {
   withAuth?: boolean;
   countryCode?: string;
   authToken?: string;
+  timeoutMs?: number;
 };
+
+const DEFAULT_SSR_TIMEOUT_MS = 7000;
 
 export async function makeApiCallSSR<T = unknown>(
   path: string,
@@ -190,14 +193,20 @@ export async function makeApiCallSSR<T = unknown>(
 
     const method =
       options?.method ?? (options?.body ? "POST" : "GET");
+    const isAuthenticated = Boolean(authHeader.Authorization);
+    const timeoutMs = options?.timeoutMs ?? DEFAULT_SSR_TIMEOUT_MS;
 
     const response = await fetch(url, {
       method,
-      
-      next: {
-        revalidate: options?.revalidate ?? 60,
-        ...(options?.tags?.length && { tags: options.tags }),
-      },
+      signal: AbortSignal.timeout(timeoutMs),
+      ...(isAuthenticated
+        ? { cache: "no-store" as const }
+        : {
+            next: {
+              revalidate: options?.revalidate ?? 60,
+              ...(options?.tags?.length && { tags: options.tags }),
+            },
+          }),
       headers: {
         "Content-Type": "application/json",
         ...authHeader,
@@ -206,7 +215,6 @@ export async function makeApiCallSSR<T = unknown>(
       ...(options?.body && {
         body: JSON.stringify(options.body),
       }),
-      
     });
 
     // console.log("SSR FETCH =>", url);

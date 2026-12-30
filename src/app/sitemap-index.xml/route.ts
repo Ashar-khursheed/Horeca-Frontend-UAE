@@ -1,13 +1,12 @@
-import { SITE_URL } from "@/utils/site-url";
-import { revalidate as API_REVALIDATE } from "@/utils";
+import {
+  SITEMAP_CACHE_CONTROL,
+  SITEMAP_SITE_URL,
+  fetchBackendSitemapXml,
+} from "@/utils/sitemap-proxy";
 
 export const revalidate = 3600;
 
-const SITE = SITE_URL;
-
-const API = (
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://apius.thehorecastore.co/api/"
-).replace(/([^/])$/, "$1/");
+const SITE = SITEMAP_SITE_URL;
 
 // Child sitemaps served from /sitemap-files/<name> (see that route).
 const CHILD_SITEMAPS = [
@@ -27,9 +26,7 @@ type Child = { loc: string; lastmod?: string };
  */
 async function inspectChild(name: string): Promise<Child | null> {
   try {
-    const res = await fetch(`${API}frontend/${name}.xml`, {
-      next: { revalidate: API_REVALIDATE },
-    });
+    const res = await fetchBackendSitemapXml(`frontend/${name}.xml`);
     if (!res.ok) return null;
     const xml = await res.text();
     if (!/<url>/i.test(xml)) return null;
@@ -67,7 +64,7 @@ ${entries
   return new Response(xml, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, s-maxage=3600",
+      "Cache-Control": SITEMAP_CACHE_CONTROL,
     },
   });
 }

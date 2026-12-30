@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cookies, headers } from "next/headers";
@@ -14,15 +15,23 @@ interface PageProps {
   params: Promise<{ slug: string; categorySlug: string }>;
 }
 
+const getBrandBySlug = cache(async (slug: string, countryCode: string) =>
+  makeApiCallSSR<BrandDetailResponse>(
+    apiUrls.BRAND_BY_SLUG(slug),
+    {},
+    { revalidate: productDetailRevalidate, countryCode },
+  ),
+);
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug, categorySlug } = await params;
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
+  const [{ slug, categorySlug }, cookieStore, reqHeaders] = await Promise.all([
+    params,
+    cookies(),
+    headers(),
+  ]);
   const countryCode =
     reqHeaders.get("x-country-code") ?? cookieStore.get("hc_cc")?.value ?? "US";
-  const [brandData, catData] = await Promise.all([
-    makeApiCallSSR<BrandDetailResponse>(apiUrls.BRAND_BY_SLUG(slug), {}, { revalidate: productDetailRevalidate, countryCode }),
-    makeApiCallSSR<BrandCategoryProductsResponse>(apiUrls.BRAND_CATEGORY_PRODUCTS(slug, categorySlug), {}, { revalidate: productDetailRevalidate, countryCode }),
-  ]);
+  const brandData = await getBrandBySlug(slug, countryCode);
 
   const brandName = brandData?.data?.name?.en ?? slug;
   const catName = brandData?.data?.categories?.find((c) => c.url === categorySlug)?.name?.en ?? categorySlug;
@@ -37,13 +46,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function BrandCategoryPage({ params }: PageProps) {
-  const { slug, categorySlug } = await params;
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
+  const [{ slug, categorySlug }, cookieStore, reqHeaders] = await Promise.all([
+    params,
+    cookies(),
+    headers(),
+  ]);
   const countryCode =
     reqHeaders.get("x-country-code") ?? cookieStore.get("hc_cc")?.value ?? "US";
 
   const [brandData, catData] = await Promise.all([
-    makeApiCallSSR<BrandDetailResponse>(apiUrls.BRAND_BY_SLUG(slug), {}, { revalidate: productDetailRevalidate, countryCode }),
+    getBrandBySlug(slug, countryCode),
     makeApiCallSSR<BrandCategoryProductsResponse>(apiUrls.BRAND_CATEGORY_PRODUCTS(slug, categorySlug), {}, { revalidate: productDetailRevalidate, countryCode }),
   ]);
 

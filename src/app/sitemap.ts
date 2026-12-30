@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
 
-import { SITE_URL } from "@/utils/site-url";
+import { SITEMAP_SITE_URL } from "@/utils/sitemap-proxy";
 
-const SITE = SITE_URL;
+export const revalidate = 3600;
+
+const SITE = SITEMAP_SITE_URL;
 
 // /sitemap.xml — static pages only (individual sitemaps at /sitemap-index.xml)
 export default function sitemap(): MetadataRoute.Sitemap {

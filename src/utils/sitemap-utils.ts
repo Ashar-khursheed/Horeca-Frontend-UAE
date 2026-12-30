@@ -1,13 +1,21 @@
 import type { MetadataRoute } from "next";
+import { SITEMAP_DOMAIN, rewriteSitemapXmlDomain } from "./sitemap-proxy";
 
 // Fetches a backend XML sitemap and converts it to Next.js MetadataRoute.Sitemap format
 export async function parseBackendSitemap(
   xmlUrl: string
 ): Promise<MetadataRoute.Sitemap> {
   try {
-    const res = await fetch(xmlUrl, { next: { revalidate: 3600 } });
+    const separator = xmlUrl.includes("?") ? "&" : "?";
+    const urlWithDomain = xmlUrl.includes("domain=")
+      ? xmlUrl
+      : `${xmlUrl}${separator}domain=${SITEMAP_DOMAIN}`;
+    const res = await fetch(urlWithDomain, {
+      headers: { "X-Site-Domain": SITEMAP_DOMAIN },
+      next: { revalidate: 3600 },
+    });
     if (!res.ok) return [];
-    const xml = await res.text();
+    const xml = rewriteSitemapXmlDomain(await res.text());
 
     const urls: MetadataRoute.Sitemap = [];
 

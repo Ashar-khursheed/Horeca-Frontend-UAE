@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { apiUrls } from "@/apis/api-endpoint";
@@ -47,6 +48,7 @@ async function fetchApi<T>(
     const url = qs.toString() ? `${base}?${qs}` : base;
 
     const res = await fetch(url, {
+      signal: AbortSignal.timeout(7000),
       next: { revalidate: revalidateOpt },
       headers: { "Content-Type": "application/json" },
     });
@@ -107,18 +109,22 @@ function jsonLdHtml(schema: unknown): string | null {
   }
 }
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-
-  const blog = unwrapBlog(
+const getBlogBySlug = cache(async (slug: string) =>
+  unwrapBlog(
     await fetchApi<unknown>(
       apiUrls.BLOG_SINGLE(slug),
       {},
       fetchRevalidate,
     ),
-  );
+  ),
+);
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+
+  const blog = await getBlogBySlug(slug);
 
   // Missing post: let the not-found page's noindex stand on its own.
   if (!blog) notFound();
@@ -162,13 +168,7 @@ export async function generateMetadata({
 export default async function BlogDetailPage({ params }: PageProps) {
   const { slug } = await params;
 
-  const blog = unwrapBlog(
-    await fetchApi<unknown>(
-      apiUrls.BLOG_SINGLE(slug),
-      {},
-      fetchRevalidate,
-    ),
-  );
+  const blog = await getBlogBySlug(slug);
 
   if (!blog) notFound();
 
@@ -177,7 +177,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
   const commentsRes = await fetchApi<CommentsResponse>(
     apiUrls.BLOG_COMMENTS(blog.id),
     {},
-    60,
+    300,
   );
 
   const initialComments = commentsRes?.data?.comments ?? [];

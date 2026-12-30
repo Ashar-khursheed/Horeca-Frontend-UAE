@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CategoriesPage from "@/features/category";
@@ -16,22 +17,29 @@ interface PageProps {
   params: Promise<{ categorySlug: string }>;
 }
 
+const getMainCategoryPageGuest = cache(
+  async (categorySlug: string, countryCode: string) =>
+    makeApiCallSSR<{ success: boolean; data: ApiCategoryPage }>(
+      apiUrls.MAIN_CATEGPRY_PAGES(categorySlug),
+      {},
+      { revalidate: revalidate, countryCode },
+    ),
+);
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
-  const { categorySlug } = await params;
-
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
+  const [{ categorySlug }, cookieStore, reqHeaders] = await Promise.all([
+    params,
+    cookies(),
+    headers(),
+  ]);
   const countryCode =
     reqHeaders.get("x-country-code") ??
     cookieStore.get("hc_cc")?.value ??
     "US";
 
-  const res = await makeApiCallSSR<{ success: boolean; data: ApiCategoryPage }>(
-    apiUrls.MAIN_CATEGPRY_PAGES(categorySlug),
-    {},
-    { revalidate: revalidate, countryCode },
-  );
+  const res = await getMainCategoryPageGuest(categorySlug, countryCode);
 
   // Same existence rule as the page below. Throwing notFound() here keeps a
   // missing category from emitting "index, follow" next to the not-found
@@ -73,8 +81,11 @@ export async function generateMetadata({
 }
 
 export default async function CategorySlugPage({ params }: PageProps) {
-  const { categorySlug } = await params;
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
+  const [{ categorySlug }, cookieStore, reqHeaders] = await Promise.all([
+    params,
+    cookies(),
+    headers(),
+  ]);
   const isLoggedIn  = !!cookieStore.get("token")?.value;
   const countryCode =
     reqHeaders.get("x-country-code") ??
@@ -86,11 +97,13 @@ export default async function CategorySlugPage({ params }: PageProps) {
       { slug: categorySlug, with_parent: false },
       { revalidate: revalidate, countryCode },
     ),
-    makeApiCallSSR<{ success: boolean; data: ApiCategoryPage }>(
-      apiUrls.MAIN_CATEGPRY_PAGES(categorySlug),
-      {},
-      { revalidate: revalidate, withAuth: isLoggedIn, countryCode },
-    ),
+    isLoggedIn
+      ? makeApiCallSSR<{ success: boolean; data: ApiCategoryPage }>(
+          apiUrls.MAIN_CATEGPRY_PAGES(categorySlug),
+          {},
+          { revalidate: 0, withAuth: true, countryCode },
+        )
+      : getMainCategoryPageGuest(categorySlug, countryCode),
     makeApiCallSSR<{ success: boolean; data: ApiBrand[] }>(
       apiUrls.BRANDS,
       { category_id: categorySlug },

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cookies, headers } from "next/headers";
@@ -112,16 +113,24 @@ function mapApiResponse(d: HorecaPageApiData): LocationPageData {
 
 // ── Metadata ──────────────────────────────────────────────────────────────────
 
+const getLocationPage = cache(
+  async (state: string, city: string, countryCode: string) =>
+    makeApiCallSSR<HorecaPageResponse>(
+      apiUrls.HORECA_PAGE_BY_SLUG(state, city),
+      {},
+      { revalidate: revalidate, countryCode },
+    ),
+);
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { state, city } = await params;
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
+  const [{ state, city }, cookieStore, reqHeaders] = await Promise.all([
+    params,
+    cookies(),
+    headers(),
+  ]);
   const countryCode =
     reqHeaders.get("x-country-code") ?? cookieStore.get("hc_cc")?.value ?? "US";
-  const res = await makeApiCallSSR<HorecaPageResponse>(
-    apiUrls.HORECA_PAGE_BY_SLUG(state, city),
-    {},
-    { revalidate: revalidate, countryCode },
-  );
+  const res = await getLocationPage(state, city, countryCode);
 
   if (!res?.success || !res?.data) return { title: "Page Not Found" };
 
@@ -151,16 +160,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default async function LocationCityPage({ params }: PageProps) {
-  const { state, city } = await params;
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
+  const [{ state, city }, cookieStore, reqHeaders] = await Promise.all([
+    params,
+    cookies(),
+    headers(),
+  ]);
   const countryCode =
     reqHeaders.get("x-country-code") ?? cookieStore.get("hc_cc")?.value ?? "US";
-  const res = await makeApiCallSSR<HorecaPageResponse>(
-    apiUrls.HORECA_PAGE_BY_SLUG(state, city),
-    {},
-    { revalidate: revalidate, countryCode },
-  );
-console.log("LocationCityPage res:", res);
+  const res = await getLocationPage(state, city, countryCode);
   if (!res?.success || !res?.data || !res.data.is_active) notFound();
 
   return <LocationPageClient data={mapApiResponse(res.data)} state={state} city={city} />;

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { apiUrls } from "@/apis/api-endpoint";
@@ -35,6 +36,7 @@ async function fetchApi<T>(
     const url = qs.toString() ? `${base}?${qs}` : base;
 
     const res = await fetch(url, {
+      signal: AbortSignal.timeout(7000),
       next: { revalidate: revalidateOpt },
       headers: { "Content-Type": "application/json" },
     });
@@ -63,14 +65,18 @@ interface CategoryBlogsResponse {
   };
 }
 
+const getCategoryBlogs = cache(async (slug: string, page: number) =>
+  fetchApi<CategoryBlogsResponse>(
+    apiUrls.BLOG_CATEGORY_BLOGS(slug),
+    { lang: "en", page, per_page: 20 },
+    3600,
+  ),
+);
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
 
-  const res = await fetchApi<CategoryBlogsResponse>(
-    apiUrls.BLOG_CATEGORY_BLOGS(slug),
-    { lang: "en", page: 1, per_page: 1 },
-    3600,
-  );
+  const res = await getCategoryBlogs(slug, 1);
 
   const category = res?.category;
   if (!category) return { title: "Category Not Found" };
@@ -94,15 +100,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function CategoryPage({ params, searchParams }: PageProps) {
-  const { slug } = await params;
-  const { page: pageParam } = await searchParams;
+  const [{ slug }, { page: pageParam }] = await Promise.all([params, searchParams]);
   const page = Math.max(1, Number(pageParam) || 1);
 
-  const res = await fetchApi<CategoryBlogsResponse>(
-    apiUrls.BLOG_CATEGORY_BLOGS(slug),
-    { lang: "en", page, per_page: 20 },
-    3600,
-  );
+  const res = await getCategoryBlogs(slug, page);
   if (!res?.category) notFound();
 
   return (

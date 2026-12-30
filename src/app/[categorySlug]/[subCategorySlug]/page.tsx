@@ -231,13 +231,14 @@ export default async function SubCategorySlugPage({
     makeApiCallSSR<{ success: boolean; data: ApiCategory[] }>(
       apiUrls.NavigationAPI,
       { slug: categorySlug, with_parent: false },
-      { revalidate: revalidate, withAuth: isLoggedIn, countryCode },
+      { revalidate: isLoggedIn ? 0 : revalidate, withAuth: isLoggedIn, countryCode },
     ),
     makeApiCallSSR<InnerCategoryPageResponse>(
       apiUrls.INNER_CATEGORY_PAGES_WITH_FILTER,
       { withAuth: isLoggedIn },
       {
-        revalidate: revalidate,
+        revalidate: isLoggedIn ? 0 : revalidate,
+        withAuth: isLoggedIn,
         method: "POST",
         body: filtersBody,
         countryCode,
@@ -247,7 +248,8 @@ export default async function SubCategorySlugPage({
       apiUrls.PRODUCTS_LISTING,
       { withAuth: isLoggedIn },
       {
-        revalidate: revalidate,
+        revalidate: isLoggedIn ? 0 : revalidate,
+        withAuth: isLoggedIn,
         method: "POST",
         body: productsBody,
         countryCode,
@@ -267,13 +269,6 @@ export default async function SubCategorySlugPage({
       : schemaObj
         ? JSON.stringify(schemaObj)
         : undefined;
-
-        console.log("api response", {
-          navigationRes,
-          subCategoryPageRes,
-          productsRes
-        })
-
 
   if (!subCategoryPageRes?.success) notFound();
   if (!navigationRes || !navigationRes.data?.length) notFound();
