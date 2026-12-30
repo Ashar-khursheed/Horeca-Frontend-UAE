@@ -20,6 +20,60 @@ const NOINDEX_PREFIXES = [
   "/dashboard",
   "/search",
 ];
+const PRIVATE_NO_CACHE_PREFIXES = [
+  "/cart",
+  "/checkout",
+  "/account",
+  "/profile",
+  "/orders",
+  "/wishlist",
+  "/quotes",
+  "/dashboard",
+  "/partner",
+  "/payment",
+  "/create-quotation",
+  "/track-order",
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/search",
+];
+const BOT_STRIP_QUERY_PARAMS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "utm_id",
+  "fbclid",
+  "gclid",
+  "gbraid",
+  "wbraid",
+  "gad_source",
+  "gad_campaignid",
+  "srsltid",
+  "parent",
+];
+
+function isPrivateNoCachePath(pathname: string): boolean {
+  return PRIVATE_NO_CACHE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
+function hasCustomCurrencyOverride(request: NextRequest): boolean {
+  if (request.nextUrl.searchParams.has(COUNTRY_QUERY_PARAM)) return true;
+  if (request.cookies.get("hc_cc_manual")?.value === "1") return true;
+  if (
+    request.headers.get("x-country") ||
+    request.headers.get("x-forced-country") ||
+    request.headers.get("x-currency")
+  ) {
+    return true;
+  }
+  return false;
+}
 const BOT_USER_AGENT_RE =
   /Googlebot|bingbot|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|PerplexityBot|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|PageSpeed|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|Applebot|SemrushBot|AhrefsBot|Screaming Frog|bot\b|crawler|spider/i;
 
@@ -213,6 +267,24 @@ export async function middleware(request: NextRequest) {
 
   // Resolve store country without Geo-IP auto-switching and pass as request header.
   const isBot = isCrawlerRequest(request);
+
+  // For crawlers/bots ONLY, strip tracking/junk query params via 308 redirect so
+  // bots do not fragment CloudFront cache keys or trigger redundant SSR renders.
+  // Human visitors keep all ad query params intact for client-side attribution & GA4.
+  if (isBot && request.nextUrl.searchParams.size > 0) {
+    const cleanUrl = request.nextUrl.clone();
+    let stripped = false;
+    for (const key of BOT_STRIP_QUERY_PARAMS) {
+      if (cleanUrl.searchParams.has(key)) {
+        cleanUrl.searchParams.delete(key);
+        stripped = true;
+      }
+    }
+    if (stripped) {
+      return NextResponse.redirect(cleanUrl, 308);
+    }
+  }
+
   const countryCode = resolveCountryCode(request, isBot);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-country-code", countryCode);
@@ -229,6 +301,19 @@ export async function middleware(request: NextRequest) {
   const cookieCountry = request.cookies.get("hc_cc")?.value;
   const isManual =
     fromQuery || (!isBot && request.cookies.get("hc_cc_manual")?.value === "1");
+
+  // Hard Safety Rule: NEVER allow CDN caching on private/mutation routes,
+  // authenticated sessions, or explicit user-selected country/currency overrides.
+  if (
+    isPrivateNoCachePath(pathname) ||
+    !!token ||
+    (!isBot && hasCustomCurrencyOverride(request))
+  ) {
+    response.headers.set(
+      "Cache-Control",
+      "private, no-cache, no-store, max-age=0, must-revalidate",
+    );
+  }
 
   if (fromQuery) {
     persistCountryOnResponse(response, hostname, countryCode, true);

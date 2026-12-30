@@ -187,7 +187,7 @@ export async function makeApiCallSSR<T = unknown>(
 
     const response = await fetch(url, {
       method,
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(7_000),
       next: {
         revalidate: options?.revalidate ?? 300,
         ...(options?.tags?.length && { tags: options.tags }),

@@ -23,7 +23,7 @@ interface PageProps {
 async function fetchApi<T>(
   path: string,
   params: Record<string, string | number | boolean | undefined | null> = {},
-  revalidateOpt: number | false = 60,
+  revalidateOpt: number | false = 3600,
 ): Promise<T | null> {
   try {
     const qs = new URLSearchParams();
@@ -36,6 +36,7 @@ async function fetchApi<T>(
     const url = qs.toString() ? `${base}?${qs}` : base;
 
     const res = await fetch(url, {
+      signal: AbortSignal.timeout(7_000),
       next: { revalidate: revalidateOpt },
       headers: { "Content-Type": "application/json" },
     });

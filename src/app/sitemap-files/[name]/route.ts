@@ -1,3 +1,4 @@
+import { getRequestHostname } from "@/utils/canonical-origin";
 import { proxyXml } from "@/utils/sitemap-proxy";
 
 export const revalidate = 3600;
@@ -7,6 +8,7 @@ const VALID_SITEMAPS: Record<string, string> = {
   categories:    "frontend/categories.xml",
   blog:          "frontend/blog.xml",
   brand:         "frontend/brand.xml",
+  image:         "frontend/image.xml",
   "products-1":  "frontend/products-1.xml",
   "products-2":  "frontend/products-2.xml",
   "products-3":  "frontend/products-3.xml",
@@ -23,7 +25,7 @@ const VALID_SITEMAPS: Record<string, string> = {
 };
 
 export async function GET(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ name: string }> }
 ) {
   const { name } = await params;
@@ -33,5 +35,11 @@ export async function GET(
     return new Response("Not Found", { status: 404 });
   }
 
-  return proxyXml(backendPath);
+  let fallbackHost = "";
+  try {
+    fallbackHost = new URL(req.url).hostname;
+  } catch {}
+  const requestHost = getRequestHostname(req.headers, fallbackHost);
+
+  return proxyXml(backendPath, requestHost);
 }

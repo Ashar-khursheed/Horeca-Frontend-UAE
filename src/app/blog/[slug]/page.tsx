@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { apiUrls } from "@/apis/api-endpoint";
 import BlogDetailClient, { ApiBlogDetail } from "./BlogDetailClient";
@@ -32,10 +33,10 @@ interface CommentsResponse {
   };
 }
 
-async function fetchApi<T>(
+const fetchApi = cache(async function fetchApi<T>(
   path: string,
   params: Record<string, string | number | boolean | undefined | null> = {},
-  revalidateOpt: number | false = 60,
+  revalidateOpt: number | false = 3600,
 ): Promise<T | null> {
   try {
     const qs = new URLSearchParams();
@@ -48,6 +49,7 @@ async function fetchApi<T>(
     const url = qs.toString() ? `${base}?${qs}` : base;
 
     const res = await fetch(url, {
+      signal: AbortSignal.timeout(7_000),
       next: { revalidate: revalidateOpt },
       headers: { "Content-Type": "application/json" },
     });
@@ -58,7 +60,7 @@ async function fetchApi<T>(
     console.error(err);
     return null;
   }
-}
+});
 
 function unwrapBlog(payload: unknown): ApiBlogDetail | null {
   if (!payload || typeof payload !== "object") return null;

@@ -44,6 +44,7 @@ async function fetchSearchResults(
     }
     qs.set("force_country", countryCode);
     const res = await fetch(`${NLP_SEARCH_API}?${qs.toString()}`, {
+      signal: AbortSignal.timeout(7_000),
       next: { revalidate: 0 },
     });
     if (!res.ok) return null;

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { cache } from 'react'
 import { notFound, redirect } from 'next/navigation'
 
 import { apiUrls } from '@/apis/api-endpoint'
@@ -74,13 +75,14 @@ interface PageProps {
   }>
 }
 
-async function fetchProduct(slug: string, locale: string, withAuth: boolean, countryCode: string) {
-  return makeApiCallSSR<{ data: ProductDetailResponse }>(
-    apiUrls.PRODUCT_DETAIL(slug),
-    { lang: locale },
-    { revalidate: revalidate, withAuth, countryCode },
-  )
-}
+const fetchProduct = cache(
+  async (slug: string, locale: string, withAuth: boolean, countryCode: string) =>
+    makeApiCallSSR<{ data: ProductDetailResponse }>(
+      apiUrls.PRODUCT_DETAIL(slug),
+      { lang: locale },
+      { revalidate: revalidate, withAuth, countryCode },
+    ),
+)
 async function fetchSimilarProductsForGuestUser(slug: string, locale: string, withAuth: boolean, countryCode: string) {
   return makeApiCallSSR<{ data: any[] }>(
     apiUrls.SIMILAR_PRODUCTS_FOR_GUEST_USERS(slug),
@@ -184,15 +186,20 @@ export default async function ProductDetailSlugPage({ params }: PageProps) {
   const countryCode = STORE_COUNTRY_CODE
   const locale = 'en'
 
-  const productData = await fetchProduct(productSlug, locale, isLoggedIn, countryCode)
+  const [productData, similarProductsGuest, alternateProducts] = await Promise.all([
+    fetchProduct(productSlug, locale, isLoggedIn, countryCode),
+    fetchSimilarProductsForGuestUser(productSlug, locale, isLoggedIn, countryCode),
+    fetchAlternateProducts(productSlug, locale, isLoggedIn, countryCode),
+  ])
 
   if (!productData?.data) notFound()
 
-  const [similarProductsGuest, alternateProducts, nutritionFacts] = await Promise.all([
-    fetchSimilarProductsForGuestUser(productSlug, locale, isLoggedIn, countryCode),
-    fetchAlternateProducts(productSlug, locale, isLoggedIn, countryCode),
-    fetchNutritionFacts(productData.data.id, locale, isLoggedIn, countryCode),
-  ])
+  const nutritionFacts = await fetchNutritionFacts(
+    productData.data.id,
+    locale,
+    isLoggedIn,
+    countryCode,
+  )
 
   // If category/subcategory in the URL don't match the product's canonical path,
   // redirect to product.data.url instead of 404ing a product that exists.
